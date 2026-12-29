@@ -1,0 +1,54 @@
+/**
+ * @defgroup modules Modules
+ * @brief The program's source modules. See the main page ("Design overview") for how they fit together.
+ * @{
+ * @}
+ *
+ * @defgroup mod_address Address validation
+ * @ingroup modules
+ * @brief Validation of the ping target: IPv4 addresses and DNS host names (pure functions).
+ *
+ * @defgroup mod_timefmt Time formatting
+ * @ingroup modules
+ * @brief GMT clock, Mission Elapsed Time, countdown text and launch-time parsing (pure functions).
+ *
+ * @defgroup mod_settings Settings and INI file
+ * @ingroup modules
+ * @brief The Settings structure, defaults, and loading/saving PCDServerStatus.ini.
+ *
+ * @defgroup mod_ping Ping monitor
+ * @ingroup modules
+ * @brief ICMP echo on a worker thread, host-name resolution, scheduling and status text.
+ *
+ * @defgroup mod_display Clock display
+ * @ingroup modules
+ * @brief Painting the GMT and MET stack, fonts and auto-fit.
+ *
+ * @defgroup mod_panel Control panel
+ * @ingroup modules
+ * @brief Creation, layout and painting of the settings controls and their synchronization with the settings.
+ *
+ * @defgroup mod_input Keyboard and mouse input
+ * @ingroup modules
+ * @brief Keyboard shortcuts and mouse-wheel handling.
+ *
+ * @defgroup mod_help Help screen
+ * @ingroup modules
+ * @brief The keyboard and mouse shortcut help window.
+ *
+ * @defgroup mod_dpi High-DPI support
+ * @ingroup modules
+ * @brief DPI awareness, scaling helpers and the UI font.
+ *
+ * @defgroup mod_cmdline Command line
+ * @ingroup modules
+ * @brief Command-line options for every setting, and for loading and saving the settings file.
+ *
+ * @defgroup mod_placement Window placement
+ * @ingroup modules
+ * @brief Pure geometry for the start-up off-screen check: reachability and centering.
+ *
+ * @defgroup mod_app Application core
+ * @ingroup modules
+ * @brief Entry point, main window procedure, timer tick and shared definitions.
+ */

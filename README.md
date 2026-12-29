@@ -153,6 +153,7 @@ address pings the new one shortly afterwards.
 | **:** / **;** | Show or hide seconds (same as the **Show seconds** check box) |
 | **Mouse wheel** | Scale the MET display: wheel up increases, wheel down decreases the MET size by 5 percentage points per notch (hold **Ctrl** for 1-point steps) |
 | **F11**     | Switch full-screen mode on or off (same as **View ▸ Full Screen**) |
+| **Esc**     | Leave full-screen mode (no effect in the normal window)       |
 | **H** / **h** / **?** / **F1** | Show the help screen (this list of shortcuts)   |
 
 The shortcuts work whenever the window has the keyboard focus, except while you
@@ -297,7 +298,7 @@ Notes:
 **F11** (or **View ▸ Full Screen**) switches full-screen mode on and off. In full-screen mode the title
 bar, borders and menu are removed, the settings window is hidden, and the window covers the whole
 monitor it was on, so the time display fills the screen (turn on **Auto-fit to window** to make the
-text fill it too). Press **F11** again to return to the previous window, including its position,
+text fill it too). Press **F11** again, or **Esc**, to return to the previous window, including its position,
 size and maximized state. The settings window keeps its On/Off choice while it is hidden, and the
 **O** key is ignored in full-screen mode. The other shortcuts, the mouse wheel and the ping monitor
 keep working. Saving the settings while in full-screen mode stores the normal window position, not the

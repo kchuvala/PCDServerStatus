@@ -863,6 +863,11 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow)
             if (!(m.lParam & (1 << 30))) SendMessageW(hwnd, WM_COMMAND, MAKEWPARAM(IDM_VIEW_FULLSCREEN, 0), 0);
             continue;
         }
+        // Esc leaves full-screen mode (it does nothing in the normal window).
+        if (g_fullscreen && m.message == WM_KEYDOWN && m.wParam == VK_ESCAPE && (m.hwnd == hwnd || IsChild(hwnd, m.hwnd))) {
+            if (!(m.lParam & (1 << 30))) SendMessageW(hwnd, WM_COMMAND, MAKEWPARAM(IDM_VIEW_FULLSCREEN, 0), 0);
+            continue;
+        }
         // The colon / semicolon key (toggle seconds) is recognized from its key-down.
         if (m.message == WM_KEYDOWN && (m.hwnd == hwnd || IsChild(hwnd, m.hwnd)) &&
             HandleShortcutKey(hwnd, m.wParam, m.lParam))

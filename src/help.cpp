@@ -26,7 +26,7 @@ static const HelpRow HELP_ROWS[] = {
     { L"G  or  g",        L"Switch the main clock between local time and GMT" },
     { L":  or  ;",        L"Show or hide seconds (GMT and MET)" },
     { L"Mouse wheel",     L"Scale the MET display up or down (hold Ctrl for 1% steps)" },
-    { L"F11",             L"Switch full-screen mode on or off" },
+    { L"F11  (Esc exits)", L"Switch full-screen mode on or off; Esc leaves it" },
     { L"H, h, ?  or  F1", L"Show this help screen" },
 };
 

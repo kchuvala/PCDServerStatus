@@ -167,6 +167,7 @@ settings window shown, save-on-exit off.
 | W-4 | Off-screen position | Put `WindowX=-5000` in the INI; start | The window opens centered on a visible monitor | |
 | W-17 | Enter full screen | Press **F11** (or View ▸ **Full Screen**) | The title bar, borders, menu and settings window disappear; the window covers the whole monitor it was on, including the task bar area; the clock is centered in the whole screen | |
 | W-18 | Leave full screen | Press **F11** again | The previous window returns at the same position and size, with menu and settings window as before (shown or hidden); View ▸ **Full Screen** is ticked only while in full-screen mode | |
+| W-25 | Esc leaves full screen | In full-screen mode press **Esc**; then press **Esc** in the normal window | The first returns to the normal window exactly as F11 does; the second does nothing; holding Esc acts once | |
 | W-19 | Maximized before | Maximize, then F11, then F11 | The window returns maximized | |
 | W-20 | Multi-monitor | Move the window to the second monitor (different size or scaling if possible); F11 | It covers that monitor only, with no gap or overlap; F11 returns it to the same monitor | |
 | W-21 | Other functions in full screen | In full-screen mode use **M**, **G**, **:**, **+**, **-**, the wheel and **P**; press **O** | They work as normal; **O** does nothing (the settings window stays hidden); the ping background color still changes the whole screen | |
@@ -201,7 +202,7 @@ Run with the focus on the clock area (click on it first).
 | K-13 | **G** / **g** | Main clock switches between GMT and local time; caption changes between `GMT` and `LOCAL`; the MET is unchanged; the check box follows | |
 | K-12 | **M** / **m** | MET block hidden or shown; the **Show MET** check box follows; GMT re-fits when auto-fit is on | |
 | K-7 | **:** / **;** | Seconds hidden or shown on both GMT and MET; the check box follows | |
-| K-14 | **F11** | Full-screen mode switches on and off (see W-17 to W-24); works from a text box too; holding the key down acts once | |
+| K-14 | **F11** | Full-screen mode switches on and off (see W-17 to W-25); works from a text box too; holding the key down acts once | |
 | K-8 | **H**, **h**, **?**, **F1** | Help screen opens; **F1** also works with the focus in a text box | |
 | K-9 | Typing in a text box | Type `s`, `o`, `+`, `-`, `p`, `h` in the address, size and interval boxes and in the font and launch controls | The characters are typed; **no** shortcut fires | |
 | K-10 | Auto-repeat | Hold **O**, **S**, **L**, **P** and **H** down | Each acts once, not repeatedly | |
@@ -298,7 +299,7 @@ Run from a terminal in the folder with the exe. "Window" means the main window o
 | High-DPI display | D-1 to D-4, E-5 |
 | Start-up off-screen check (center on the nearest monitor; can be disabled) | W-4, W-10 to W-16, C-22 |
 | Command-line options | C-1 to C-23 |
-| Full-screen mode (F11, View menu, start-up option) | K-14, W-17 to W-24, C-23 |
+| Full-screen mode (F11, View menu, start-up option) | K-14, W-17 to W-25, C-23 |
 
 ## 18. Sign-off
 

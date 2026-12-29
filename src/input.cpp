@@ -109,7 +109,7 @@ bool HandleShortcutKey(HWND hwnd, WPARAM vk, LPARAM lp)
  *
  * The shortcuts are: O show/hide the settings panel; + (or =) increase and -
  * decrease the MET size by MET_SCALE_STEP percent; S save settings; L load
- * settings; P ping now; M show/hide the MET; G toggle local time / GMT; : or ; toggle the display of seconds; H or ? show the help screen (F1 and F11 are handled in the
+ * settings; P ping now; M show/hide the MET; G toggle local time / GMT; : or ; toggle the display of seconds; H or ? show the help screen (F1, F11 and Esc (to leave full-screen mode) are handled in the
  * message loop).  Letters are case-insensitive.  Nothing happens while
  * a text-entry control has the keyboard focus, so typing in a box still works.
  *

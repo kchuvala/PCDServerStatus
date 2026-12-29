@@ -6,11 +6,15 @@ address or host name on a schedule and changes the window background color to sh
 the host is **on-line** or **off-line** — handy for a wall display or a second
 monitor.  
 
-The idea for this came from a crew office request for the new PCD System "server" for Artemis III.  
+The idea for this came from a request for the new PCD System "server" display for Artemis III.  
 
-**THIS IS NOT THAT PROJECT**; IT IS BEING CONSTRUCTED BY REAL PROGRAMMERS! :)
+**THIS IS NOT THAT PROJECT**; IT IS BEING CONSTRUCTED BY *REAL* PROGRAMMERS! :)
 
-This project is a way for me to implement a simple requirements set in ming-w, as our team at work is transitioning a number of Windows projects to that compiler.  
+This project is a way for me to implement a simple requirements set in MingW-w64, as our team at 
+work is transitioning a number of Windows projects to that compiler,
+cross-compiling Windows executables in Linux.
+
+
 
 ## Features
 
@@ -43,24 +47,28 @@ This project is a way for me to implement a simple requirements set in ming-w, a
 
 - **To run:** Windows 7 or later (any edition). No administrator rights needed.
 - **To build:** [MinGW-w64](https://www.mingw-w64.org/) (GCC with C++17 and `windres`) and GNU `make`. 
-   [MSYS2](https://www.msys2.org/) is a ming-w dev environment that works great for this.  I also use WSL 2 (Debian) 
-   to cross-compile Windows apps.
+   For Windows-only users, MSYS2 (https://www.msys2.org/) is a mingw dev environment that works great for this project.
+- **Packages:** I'm using Windows Subsystem for Linux running Debian Trixie, using tools identical or at least similar to what we use at work.  The
+  list of packages used for code and documentation is: `build-essential`, `g++-mingw-w64-x86-64-posix`, `doxygen`, `graphviz`, and additional 
+  packages for quality an metrics include `cppcheck` and `sloccount`/`cloc`
 
 ## Building
 
-From an MSYS2 **MINGW64** shell:
+**WSL 2 (Debian):*
 
 ```bash
-pacman -S mingw-w64-x86_64-gcc make  # Required only once!
+# One-time install of required packages:
+sudo apt update 
+sudo apt install build-essential g++-mingw-w64-x86-64-posix doxygen graphviz cppcheck sloccount cloc -y
 cd /path/to/PCDServerStatus
 make
 ```
 
-From WSL 2 (Debian):
+**MSYS2 MingW64 shell:
 
 ```bash
-sudo apt update
-sudo apt install g++-mingw-w64
+# One-time install of required packages:
+pacman -S mingw-w64-x86_64-gcc make
 cd /path/to/PCDServerStatus
 make
 ```

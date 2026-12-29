@@ -1,0 +1,14 @@
+/**
+ * @file    PCDServerStatus.rc
+ * @brief   Windows resource script for PCDServerStatus.
+ *
+ * Embeds the application icon (a cartoon alarm clock) in the executable.
+ * The icon is shown in the window's title bar, the taskbar, Alt+Tab and in
+ * Windows Explorer.  The resource ID (1) must match IDI_APPICON in
+ * src/common.h.
+ *
+ * Compile with:  windres -I res res/PCDServerStatus.rc -O coff -o build/PCDServerStatus_res.o
+ */
+
+/* IDI_APPICON = 1 */
+1 ICON "PCDServerStatus.ico"

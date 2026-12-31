@@ -5,7 +5,7 @@
  * @ingroup mod_address
  */
 #pragma once
-#include "common.h"
+#include "platform.h"
 
 /** What kind of text the address box contains. */
 enum AddressKind {

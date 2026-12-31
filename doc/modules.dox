@@ -48,6 +48,10 @@
  * @ingroup modules
  * @brief Pure geometry for the start-up off-screen check: reachability and centering.
  *
+ * @defgroup mod_gtk Linux (GTK) front end
+ * @ingroup modules
+ * @brief The GTK 3 user interface for Linux (gtk/): window, menus, settings panel, Cairo drawing and ping thread. It shares everything else with the Windows front end.
+ *
  * @defgroup mod_app Application core
  * @ingroup modules
  * @brief Entry point, main window procedure, timer tick and shared definitions.

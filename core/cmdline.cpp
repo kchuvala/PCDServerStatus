@@ -13,7 +13,6 @@
 #include <cwctype>
 #include "address.h"
 #include "timefmt.h"
-#include "dpi.h"
 
 /** What kind of value an option takes. */
 enum OptKind {
@@ -278,7 +277,11 @@ bool ParseCommandLine(int argc, wchar_t** argv, Settings& s, CmdOptions& o, std:
     errors.clear();
     for (int i = 0; i < argc; i++) {
         std::wstring arg = argv[i];
-        bool isOpt = arg.size() > 1 && (arg[0] == L'-' || arg[0] == L'/');
+#ifdef _WIN32
+        bool isOpt = arg.size() > 1 && (arg[0] == L'-' || arg[0] == L'/');     // /option is the Windows style
+#else
+        bool isOpt = arg.size() > 1 && arg[0] == L'-';                        // on Linux a leading / is a path
+#endif
 
         if (!isOpt) {                                   // a bare argument names the settings file
             if (o.hasConfig && o.configFile != arg) errors += L"  " + arg + L": a second settings file was given\n";

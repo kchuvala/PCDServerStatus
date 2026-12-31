@@ -7,79 +7,11 @@
 #include "settings.h"
 #include "timefmt.h"
 #include "ping.h"
+#include "clocktext.h"
 #include "address.h"
 #include "dpi.h"
 
 bool      g_fitChanged = false;
-
-/**
- * @brief  The current GMT (UTC) time plus the user's adjustment g.gmtAdjust.
- *
- * Some GMT clocks ignore leap seconds; the adjustment lets this clock be
- * brought into step with them.  The same adjusted time drives the MET, so the
- * two displays always agree.
- *
- * @param[out] st  Receives the adjusted time as a SYSTEMTIME (may be NULL).
- * @param[out] ft  Receives the adjusted time as a FILETIME (may be NULL).
- * Output: none (void); see the out parameters.
- */
-static void AdjustedNow(SYSTEMTIME* st, FILETIME* ft)
-{
-    FILETIME f; GetSystemTimeAsFileTime(&f);
-    ULARGE_INTEGER u; u.LowPart = f.dwLowDateTime; u.HighPart = f.dwHighDateTime;
-    u.QuadPart = (ULONGLONG)((LONGLONG)u.QuadPart + (LONGLONG)g.gmtAdjust * 10000000LL);
-    f.dwLowDateTime = u.LowPart; f.dwHighDateTime = u.HighPart;
-    if (ft) *ft = f;
-    if (st) FileTimeToSystemTime(&f, st);
-}
-
-/**
- * @brief  Text of the main clock for the current time, using the current settings:
- *         the GMT time (plus the adjustment), or the local system time when
- *         "local time" is selected.
- *
- * @param[out] buf  Destination buffer, always NUL-terminated.
- * @param[in]  n    Size of @p buf in wide characters.
- * Output: none (void).
- */
-void GmtText(wchar_t* buf, size_t n)
-{
-    SYSTEMTIME st;
-    if (g.useLocal) GetLocalTime(&st);        // the system's local time, exactly as the PC shows it
-    else            AdjustedNow(&st, NULL);   // GMT / UTC plus the user's adjustment
-    FormatGmt(st, g.use24h, g.showSeconds, buf, n);
-}
-
-/**
- * @brief  Text of the Mission Elapsed Time for the current time, using the current settings.
- *
- * @param[out] buf  Destination buffer, always NUL-terminated.
- * @param[in]  n    Size of @p buf in wide characters.
- * Output: none (void).
- */
-void MetText(wchar_t* buf, size_t n)
-{
-    FILETIME now; AdjustedNow(NULL, &now);
-    FormatMet(now, g.launch, g.showSeconds, buf, n);
-}
-
-/**
- * @brief  Select the window background color for the current state.
- *
- * When ping monitoring is enabled the online or offline color is used according
- * to the last ping result; otherwise (or while the result is unknown) the normal
- * background color is used.
- *
- * @return The background color to paint.
- */
-COLORREF CurrentBg()
-{
-    if (g.pingEnabled) {
-        if (g_state == PS_ONLINE)  return g.onColor;
-        if (g_state == PS_OFFLINE) return g.offColor;
-    }
-    return g.bgColor;
-}
 
 /**
  * @brief  Compute the area of the window used to display the clock.
@@ -311,11 +243,7 @@ void PaintDisplay(HDC hdc, const RECT& disp)
         RECT sr = { 0, h - statusH, w, h };
         HFONT sf = MakeFont(Scale(16), L"Segoe UI");
         HGDIOBJ so = SelectObject(mem, sf);
-        std::wstring target = g.address;
-        if (g_resolvedAddr != 0 && ClassifyAddress(g.address, NULL) == ADDR_HOSTNAME)
-            target += L" [" + AddrToText(g_resolvedAddr) + L"]";
-        std::wstring line = L"Ping " + target + L": " + StatusWord() +
-                            L"   |   " + CountdownText(GetTickCount64());
+        std::wstring line = PingStatusLine(GetTickCount64());
         DrawTextW(mem, line.c_str(), -1, &sr, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
         SelectObject(mem, so);
         DeleteObject(sf);

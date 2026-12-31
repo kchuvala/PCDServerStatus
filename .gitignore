@@ -3,3 +3,6 @@ build/
 *.exe
 *.bak
 *~
+build-linux/
+*.deb
+*.tar.gz

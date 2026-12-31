@@ -1,20 +1,22 @@
 # PCDServerStatus
 
-A large-format "GMT" clock for Windows with a very simple built-in network status monitor.
+<!-- @cond GITHUB_ONLY
+-->
+![PCDServerStatus logo](doc/images/pss_logo.png)
+<!-- @endcond
+-->
+
+A large-format "GMT" clock for Windows (and, with a separate GTK front end, Linux) with a very simple built-in network status monitor.
 It shows the current time in a large font, and (optionally) pings an IPv4
 address or host name on a schedule and changes the window background color to show whether
 the host is **on-line** or **off-line** — handy for a wall display or a second
 monitor.  
 
-The idea for this came from a request for the new PCD System "server" display for Artemis III.  
+The idea for this came from a crew office request for the new PCD System "server" for Artemis III.  
 
-**THIS IS NOT THAT PROJECT**; IT IS BEING CONSTRUCTED BY *REAL* PROGRAMMERS! :)
+**THIS IS NOT THAT PROJECT**; IT IS BEING CONSTRUCTED BY REAL PROGRAMMERS! :)
 
-This project is a way for me to implement a simple requirements set in MingW-w64, as our team at 
-work is transitioning a number of Windows projects to that compiler,
-cross-compiling Windows executables in Linux.
-
-
+This project is a way for me to implement a simple requirements set in ming-w, as our team at work is transitioning a number of Windows projects to that compiler.  
 
 ## Features
 
@@ -47,53 +49,94 @@ cross-compiling Windows executables in Linux.
 
 - **To run:** Windows 7 or later (any edition). No administrator rights needed.
 - **To build:** [MinGW-w64](https://www.mingw-w64.org/) (GCC with C++17 and `windres`) and GNU `make`. 
-   For Windows-only users, MSYS2 (https://www.msys2.org/) is a mingw dev environment that works great for this project.
-- **Packages:** I'm using Windows Subsystem for Linux running Debian Trixie, using tools identical or at least similar to what we use at work.  The
-  list of packages used for code and documentation is: `build-essential`, `g++-mingw-w64-x86-64-posix`, `doxygen`, `graphviz`, and additional 
-  packages for quality an metrics include `cppcheck` and `sloccount`/`cloc`
+   [MSYS2](https://www.msys2.org/) is a ming-w dev environment that works great for this.  I also use WSL 2 (Debian) 
+   to cross-compile Windows apps.
 
 ## Building
 
-**WSL 2 (Debian):*
+The source is split into a portable **core** (`core/`: settings, command line, time and ping logic), the
+**Windows front end** (`src/`, Win32) and a **Linux front end** (`gtk/`, GTK 3). The Windows build is described
+first; see *Building and installing on Linux* further down for the Linux version.
+
+From an MSYS2 **MINGW64** shell:
 
 ```bash
-# One-time install of required packages:
-sudo apt update 
-sudo apt install build-essential g++-mingw-w64-x86-64-posix doxygen graphviz cppcheck sloccount cloc -y
+pacman -S mingw-w64-x86_64-gcc make  # Required only once!
 cd /path/to/PCDServerStatus
 make
 ```
 
-**MSYS2 MingW64 shell:
+From WSL 2 (Debian):
 
 ```bash
-# One-time install of required packages:
-pacman -S mingw-w64-x86_64-gcc make
+sudo apt update
+sudo apt install g++-mingw-w64
 cd /path/to/PCDServerStatus
 make
 ```
 
-Either route should produce `PCDServerStatus.exe` in the same folder. Make targets include:
+Either route should produce `PCDServerStatus.exe` in the `build/` folder. Make targets include:
 
 | Command          | What it does                                                    |
 |------------------|-----------------------------------------------------------------|
 | `make`           | Optimized build (only rebuilds what changed)                    |
 | `make debug`     | Clean rebuild with debug symbols and extra warnings             |
 | `make test`      | Build and run the unit tests (`tests/test_logic.cpp`)           |
-| `make docs`      | Generate Doxygen HTML documentation into `docs/html/` (needs `doxygen`) |
+| `make docs`      | Generate Doxygen HTML documentation into `build/docs/html/` (needs `doxygen`) |
 | `make chm`       | Generate PCDServerStatus.chm into `docs` (needs `doxygen` and `hhc.exe`) |
-| `make clean`     | Remove the executable and compiled resource                     |
-| `make distclean` | `clean`, plus remove `docs/`                                    |
+| `make linux`     | Native Linux build of the GTK front end (see below)             |
+| `make test-linux`| Build and run the unit tests natively on Linux                  |
+| `make install`, `make deb` | Install on Linux, or build a Debian package (see below) |
+| `make clean`     | Remove the executables and compiled objects                     |
+| `make distclean` | `clean`, plus remove old `docs/`                                  |
 | `make help`      | List the targets                                                |
 
 Cross-compiling from Linux uses the `x86_64-w64-mingw32-` tool prefix by
 default; override it with, for example, `make CROSS=i686-w64-mingw32-`.
 To run the tests there under Wine: `make test TEST_RUN=wine64` (not fully tested).
 
+## Building and installing on Linux
+
+The Linux version is a separate, small GTK 3 front end (`gtk/`) that shares the portable core in `core/` with the
+Windows version. It looks and behaves the same: same display, same settings panel, same shortcuts (including **F11**
+and **Esc**), same command-line options and the same settings file keys.
+
+**To build** (Debian, Ubuntu and derivatives such as Xubuntu or Kubuntu; the package names differ on other distributions):
+
+```bash
+sudo apt install g++ make pkg-config libgtk-3-dev
+make linux          # produces build-linux/pcdserverstatus
+make test-linux     # optional: run the unit tests natively
+```
+
+**To install:**
+
+| Method | Command |
+|--------|---------|
+| Debian package (recommended on Debian, Ubuntu, Mint ...) | `make deb`, then `sudo apt install ./build-linux/pcdserverstatus_*.deb`. It installs the program, a menu entry and the icon, and pulls in GTK 3 if it is missing. Works the same on XFCE, KDE, GNOME and others. |
+| Any distribution, from source | `sudo make install` (to `/usr/local`; use `PREFIX=/usr` or `DESTDIR=...` to change this). `sudo make uninstall` removes it. |
+| Without installing | Run `build-linux/pcdserverstatus` directly. |
+
+Linux notes:
+
+- **Settings file:** `~/.config/PCDServerStatus/PCDServerStatus.ini` (or under `$XDG_CONFIG_HOME`), created on the first
+  save. `--config FILE` (or a bare file name) uses another file. A leading `/` is a file path on Linux, not an option
+  (the Windows-style `/option` is not accepted).
+- **Ping:** uses an unprivileged ICMP socket where the system allows it, then a raw socket, and otherwise runs the
+  system `ping` command (package `iputils-ping`). If pings always fail on a minimal system, install `iputils-ping`.
+- **Wayland:** applications cannot position their own windows, so the saved window position is not restored and
+  the *center if off-screen* check has no effect there. On X11 (and XWayland) both work. Full-screen mode needs a window manager.
+- Local time uses the system time zone. Unlike on Windows, text is handled as UTF-8.
+- **Differences from Windows:** the color pickers are GTK's, and the program's window icon comes from the installed
+  icon (or `pcdserverstatus.png` next to the program).
+
 ## Using the application
 
 Run `PCDServerStatus.exe`. The main clock and option MET fill the upper part of the window; the
 control panel is along the bottom if configured to be displayed. 
+
+![PCDServerStatus main window, showing the clock, ping status line and control panel](doc/images/pss_display.png)
+
 The control panel (both group boxes, every control and its text) is drawn
 50% larger than the standard Windows size for readability, on top of the
 normal DPI scaling; change `UI_ZOOM_PCT` in the source to adjust this. The
@@ -181,7 +224,7 @@ the list instead) and is limited to 10–300% like the MET size box.
 - **File ▸ Center Window if Off-screen at Start-up** turns the start-up position check on or off
   (see *Start-up placement* below); it takes effect the next time the program starts.
 - **View ▸ Full Screen** (F11) switches full-screen mode on and off.
-- **View ▸ Show Controls** hides or shows the control panel, leaving just the
+- **View ▸ Settings...** hides or shows the control panel, leaving just the
   clock — useful for a clean display. Your choice is remembered in the
   settings file.
 
@@ -215,7 +258,7 @@ or demo environemnt.
 ## Settings file
 
 Settings are stored in **`PCDServerStatus.ini`**, in the same folder as the
-`.exe`, and are loaded automatically at start-up if the file exists. Use
+`.exe` (on Linux: `~/.config/PCDServerStatus/PCDServerStatus.ini`), and are loaded automatically at start-up if the file exists. Use
 **Save settings** (or *Save Settings on Exit*) to write it.
 
 ```ini
@@ -280,25 +323,43 @@ Notes:
 
 | File                        | Purpose                                                        |
 |-----------------------------|----------------------------------------------------------------|
+| `core/` | **Portable core**, shared by both front ends: |
+| `core/platform.h/.cpp`      | Windows headers on Windows; type and time shims on Linux       |
+| `core/settings.h/.cpp`      | `Settings` structure, defaults, INI load/save                  |
+| `core/inifile.cpp`          | INI file reading and writing on Linux (UTF-8)                  |
+| `core/timefmt.h/.cpp`       | GMT / MET / countdown formatting and launch-time parsing (pure) |
+| `core/clocktext.h/.cpp`     | The clock texts and the current background color               |
+| `core/address.h/.cpp`       | IPv4 / host-name validation and classification (pure)          |
+| `core/pingstate.h/.cpp`     | Ping state, schedule, status and countdown text                |
+| `core/cmdline.h/.cpp`       | Command-line option parsing and usage text (pure)              |
+| `core/startup.h/.cpp`       | Start-up settings: defaults, settings file, command line       |
+| `core/placement.h/.cpp`     | Window placement geometry for the start-up check (pure)        |
+| `core/helptext.h/.cpp`      | The list of shortcuts shown on the help screen                 |
+| `core/textconv.h/.cpp`      | UTF-8 conversion (Linux)                                       |
+| `src/` | **Windows front end** (Win32): |
 | `src/main.cpp`              | `WinMain`, main window procedure, timer tick, save/load actions |
-| `src/common.h`              | Shared headers, constants, control and menu IDs                |
-| `src/settings.h/.cpp`       | `Settings` structure, defaults, INI load/save                  |
-| `src/timefmt.h/.cpp`        | GMT / MET / countdown formatting and launch-time parsing (pure) |
-| `src/address.h/.cpp`        | IPv4 / host-name validation and classification (pure)          |
-| `src/ping.h/.cpp`           | ICMP ping worker thread, ping state and schedule               |
+| `src/common.h`              | Windows UI constants, control and menu IDs                     |
+| `src/winsettings.cpp`       | Windows INI access and window-state capture                    |
+| `src/ping.h/.cpp`           | ICMP ping worker thread                                        |
 | `src/display.h/.cpp`        | Clock painting, fonts, auto-fit                                |
 | `src/panel.h/.cpp`          | Settings panel: control creation, layout, syncing              |
-| `src/cmdline.h/.cpp`        | Command-line option parsing and usage text (pure)              |
 | `src/input.h/.cpp`          | Keyboard shortcuts and mouse-wheel handling                    |
 | `src/help.h/.cpp`           | Help screen                                                    |
-| `src/placement.h/.cpp`      | Window placement geometry for the start-up check (pure)        |
 | `src/dpi.h/.cpp`            | DPI awareness and scaling helpers                              |
+| `gtk/` | **Linux front end** (GTK 3): |
+| `gtk/gtk_main.cpp`          | `main`, main window, menus, shortcuts, full-screen, placement  |
+| `gtk/gtk_display.cpp`       | Clock painting (Cairo / Pango), auto-fit                       |
+| `gtk/gtk_panel.cpp`         | Settings panel                                                 |
+| `gtk/gtk_ping.cpp`          | Ping worker thread (ICMP socket or the `ping` command)         |
+| `gtk/gtk_help.cpp`          | Help window                                                    |
+| `gtk/pcdserverstatus.desktop` | Desktop menu entry                                           |
+| `res/pcdserverstatus.png`   | Application icon for Linux                                     |
 | `res/PCDServerStatus.rc`    | Resource script that embeds the icon                           |
 | `res/PCDServerStatus.ico`   | Application icon (a cartoon alarm clock)                       |
-| `tests/test_logic.cpp`      | Unit tests for the pure modules (`make test`)                  |
+| `tests/test_logic.cpp`      | Unit tests for the core (`make test`, `make test-linux`)       |
 | `TESTPLAN.md`               | Test plan: automated and manual test cases                     |
 | `Doxyfile.chm`              | Doxygen settings for the `.chm` help file (`make chm`)         |
-| `Makefile`                  | Build rules (objects go to `build/`)                           |
+| `Makefile`                  | Build rules (objects go to `build/obj/`)                      |
 | `PCDServerStatus.ini`       | Created on first save; not part of the source                  |
 
 ### Full-screen mode
@@ -484,9 +545,8 @@ The source uses Doxygen-style comments throughout; every file, function,
 constant, enum, structure and global variable is documented. This README is the
 main page of the generated documentation, and the modules are also available as
 groups (see *Modules* in the generated pages). Run `make docs` and open
-`docs/html/index.html`. `make chm` builds the same documentation as a Windows
-help file, `docs/PCDServerStatus.chm`, using `Doxyfile.chm`
-(the temporary `docs_chm/` folder is removed afterwards); it needs
+`build/docs/html/index.html`. `make chm` builds the same documentation as a Windows
+help file, `build/chm/html/PCDServerStatus.chm`, using `Doxyfile.chm`; it needs
 [HTML Help Workshop](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/htmlhelp/microsoft-html-help-downloads)
 (`hhc.exe`), and `HHC_LOCATION` in `Doxyfile.chm` must point to it. The test plan is in [TESTPLAN.md](TESTPLAN.md). If Graphviz (`dot`) is installed, the pages also contain
 include, call and caller graphs.

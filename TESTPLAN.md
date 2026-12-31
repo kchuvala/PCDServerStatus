@@ -8,7 +8,7 @@ for the parts that need a window, a display or a network.
 
 | Level | What it covers | How |
 |-------|----------------|-----|
-| **Automated** | Address validation, GMT / MET / countdown text, launch-time parsing, command-line parsing, window placement geometry | `make test` (136 checks); must report `0 failed` |
+| **Automated** | Address validation, GMT / MET / countdown text, launch-time parsing, command-line parsing, window placement geometry | `make test` (Windows build, run under Windows or Wine) and `make test-linux` (native Linux, adds the settings-file, UTF-8, time and start-up checks); must report `0 failed` |
 | **Manual functional** | Every control, menu item, shortcut, the ping monitor, the settings file, the window | The test cases in sections 4 to 13 |
 | **Manual non-functional** | High-DPI, multiple monitors, robustness, resource use | Sections 14 and 15 |
 
@@ -39,6 +39,9 @@ settings window shown, save-on-exit off.
 | B-2 | Debug build | `make debug` | Builds with `-Wall -Wextra` and no warnings | |
 | B-3 | Unit tests | `make test` | Prints `N checks, 0 failed` and exits with status 0 | |
 | B-4 | Documentation | `make docs` | Finishes with no Doxygen warnings; README is the main page | |
+| B-6 | Linux build | On Linux: `make linux` | `build-linux/pcdserverstatus` is built with no warnings | |
+| B-7 | Linux unit tests | `make test-linux` | Prints `N checks, 0 failed` | |
+| B-8 | Debian package | `make deb`, then `sudo apt install ./build-linux/pcdserverstatus_*.deb` | Installs; a menu entry with the clock icon appears; `pcdserverstatus` starts from the menu | |
 | B-5 | Icon | Look at the exe in Explorer, the title bar and the taskbar | The cartoon clock icon is shown in all three | |
 
 ### Automated test coverage
@@ -161,7 +164,7 @@ settings window shown, save-on-exit off.
 
 | ID | Test | Steps | Expected | Result |
 |----|------|-------|----------|--------|
-| W-1 | Show / hide settings window | Press **O** or View ▸ **Show Controls** | The control panel hides and the clock fills the window; pressing again restores it; the menu check follows | |
+| W-1 | Show / hide settings window | Press **O** or View ▸ **Settings...** | The control panel hides and the clock fills the window; pressing again restores it; the menu check follows | |
 | W-2 | Placement restored | Move and resize the window; save; restart | The window reopens at the same place and size | |
 | W-3 | Maximized restored | Maximize; save; restart | Reopens maximized | |
 | W-4 | Off-screen position | Put `WindowX=-5000` in the INI; start | The window opens centered on a visible monitor | |
@@ -182,7 +185,7 @@ settings window shown, save-on-exit off.
 | W-15 | Option default and menu | Start with no INI file; open **File** | **Center Window if Off-screen at Start-up** is ticked; toggling it and saving writes `CenterIfOffScreen=0` / `1`; the check follows **Load settings** | |
 | W-16 | Window larger than the monitor | Save a size larger than the nearest monitor's work area with an off-screen position; start | The window is reduced to fit and centered, fully visible | |
 | W-5 | File menu | Open **File** | Save Settings (S), Load Settings (L), Save Settings on Exit, Center Window if Off-screen at Start-up, Exit; Save and Load work as in I-1 and I-4 | |
-| W-8 | View menu | Open **View** with the settings window shown, then hidden | Items: Show Controls, Show MET, Show Seconds, 24-Hour Time, Local Time instead of GMT, Auto-fit to Window, Full Screen (F11); each shows a check mark matching its current state, and choosing one changes it at once, with the settings window hidden or shown | |
+| W-8 | View menu | Open **View** with the settings window shown, then hidden | Items: Settings..., Show MET, Show Seconds, 24-Hour Time, Local Time instead of GMT, Auto-fit to Window, Full Screen (F11); each shows a check mark matching its current state, and choosing one changes it at once, with the settings window hidden or shown | |
 | W-9 | Menu follows other changes | Change options with the keys, the controls or **Load settings**; reopen **View** | Check marks always match the current state | |
 | W-6 | Help menu | Open **Help** | **Keyboard Shortcuts** (F1) opens the help screen | |
 | W-7 | Tab order | Press Tab repeatedly | Focus moves through the controls in a sensible order; spin arrows respond to the Up and Down keys | |
@@ -266,6 +269,24 @@ Run from a terminal in the folder with the exe. "Window" means the main window o
 | C-21 | Relative path from another folder | Resolved from the current folder | |
 | C-23 | `--fullscreen`, `--fullscreen off`, `--fullscreen=on`, `--fullscreen=maybe` | On and off forms: the window starts full-screen or normal. The last is rejected with exit code 2. With `--save-only` the INI has `StartFullScreen=1` / `0` | |
 | C-22 | `--x 9000 --y 9000 --width 1240 --height 700`, then the same with `--center-offscreen off` | First run: the window opens centered on the nearest monitor. Second run: the window opens at the requested position, off-screen if that is beyond every monitor. `--center-offscreen=maybe` is rejected with exit code 2 | |
+
+### Linux (GTK) front end
+
+Run the same functional cases (sections 3 to 15) with `build-linux/pcdserverstatus`, plus these.
+Read "settings file" as `~/.config/PCDServerStatus/PCDServerStatus.ini`.
+
+| ID | Test | Expected | Result |
+|----|------|----------|--------|
+| L-1 | Start with no settings file | Window opens with the defaults, centered by the window manager | |
+| L-2 | Save settings (**S**), quit, start again | The file is created in `~/.config/PCDServerStatus/`; settings and window position come back (X11) | |
+| L-3 | `--help` and `--save-only` from a terminal with no display (`DISPLAY=` unset) | Work without opening a window; exit codes 0 / 0 | |
+| L-4 | `--config /full/path/x.ini` and a bare `/full/path/x.ini` | Both load that file (a leading `/` is a path) | |
+| L-5 | Ping `127.0.0.1`, then an unreachable address | ON-LINE with the online color, then OFF-LINE with the offline color | |
+| L-6 | Ping as a normal user on a system without `net.ipv4.ping_group_range` set and without the `ping` command | Ping reports an error rather than crashing (install `iputils-ping`) | |
+| L-7 | **F11**, **Esc**, **View ▸ Full Screen**, *Start in full screen* | Same behavior as on Windows (X11 with a window manager) | |
+| L-8 | Saved position off-screen (`WindowX=-5000`) with `CenterIfOffScreen=1` / `0` | Centered on the nearest monitor / left where the window manager puts it (X11) | |
+| L-9 | Shortcuts **O M : G P S L H +/-** and the mouse wheel | Same as Windows; not active while typing in a text or number box | |
+| L-10 | Wayland session | The window opens and works; the saved position is not restored (expected) | |
 
 ## 16. Robustness and resource use
 

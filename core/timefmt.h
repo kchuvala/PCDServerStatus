@@ -7,7 +7,7 @@
  * with fixed times.
  */
 #pragma once
-#include "common.h"
+#include "platform.h"
 
 bool ParseLaunchTime(const wchar_t* text, SYSTEMTIME* out);
 void FormatLaunchTime(const SYSTEMTIME& launch, wchar_t* buf, size_t n);

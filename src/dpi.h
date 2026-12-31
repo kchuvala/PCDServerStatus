@@ -10,8 +10,6 @@
 #pragma once
 #include "common.h"
 
-/** The DPI at which every layout dimension in this program is written (100% scaling). */
-static const int BASE_DPI = 96;
 
 #ifndef WM_DPICHANGED
 /** Sent to a window when the DPI of the monitor it is on changes (Windows 8.1+). */

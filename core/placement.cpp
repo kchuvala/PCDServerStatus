@@ -63,3 +63,37 @@ RECT CenterInArea(int w, int h, const RECT& area)
     r.bottom = r.top + h;
     return r;
 }
+
+/**
+ * @brief  Find the screen area nearest to a window.
+ *
+ * The area that overlaps the window most is chosen; if none overlaps, the area whose
+ * rectangle is closest to the window's center.
+ *
+ * @param[in] win    Window rectangle, screen coordinates.
+ * @param[in] areas  Array of screen areas (monitor work areas).
+ * @param[in] count  Number of entries in @p areas.
+ * @return Index of the nearest area, or -1 if @p count is 0.
+ */
+int NearestAreaIndex(const RECT& win, const RECT* areas, int count)
+{
+    int best = -1; long long bestScore = -1;
+    long long cx = ((long long)win.left + win.right) / 2, cy = ((long long)win.top + win.bottom) / 2;
+    for (int i = 0; i < count; i++) {
+        long l = win.left  > areas[i].left  ? win.left  : areas[i].left;
+        long r = win.right < areas[i].right ? win.right : areas[i].right;
+        long t = win.top   > areas[i].top   ? win.top   : areas[i].top;
+        long b = win.bottom < areas[i].bottom ? win.bottom : areas[i].bottom;
+        long long overlap = (r > l && b > t) ? (long long)(r - l) * (b - t) : 0;
+        if (overlap > 0) {                 // overlapping areas rank above all others
+            long long score = (1LL << 62) + overlap;
+            if (score > bestScore) { bestScore = score; best = i; }
+            continue;
+        }
+        long long dx = cx < areas[i].left ? areas[i].left - cx : (cx > areas[i].right ? cx - areas[i].right : 0);
+        long long dy = cy < areas[i].top  ? areas[i].top  - cy : (cy > areas[i].bottom ? cy - areas[i].bottom : 0);
+        long long score = (1LL << 61) - (dx * dx + dy * dy);   // nearer is higher
+        if (score > bestScore) { bestScore = score; best = i; }
+    }
+    return best;
+}

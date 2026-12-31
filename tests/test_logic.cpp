@@ -9,12 +9,20 @@
  * The program prints one line per failed check and exits with status 0 only if
  * every check passed.
  */
-#include "../src/address.h"
-#include "../src/timefmt.h"
-#include "../src/cmdline.h"
-#include "../src/placement.h"
+#include "address.h"
+#include "timefmt.h"
+#include "cmdline.h"
+#include "placement.h"
 #include <vector>
 #include <stdio.h>
+#ifndef _WIN32
+#include "settings.h"
+#include "startup.h"
+#include "textconv.h"
+#include <unistd.h>
+#include <fstream>
+#include <sstream>
+#endif
 
 /** Number of checks run. */
 static int g_checks = 0;
@@ -229,9 +237,14 @@ static void TestCmdLine()
     CHECK(Cmd({L"--font", L"Consolas", L"--size", L"150", L"--met-size=60", L"--gmt-adjust", L"-37"}, s, o, e));
     CHECK(wcscmp(s.fontName, L"Consolas") == 0 && s.fontSize == 150 && s.metScale == 60 && s.gmtAdjust == -37);
 
-    // on/off options: bare flag = on, optional value, "=value", and /-prefix.
+    // on/off options: bare flag = on, optional value, "=value", and /-prefix (Windows only).
     s.showSeconds = false; s.showPanel = true;
+#ifdef _WIN32
     CHECK(Cmd({L"--seconds", L"--panel", L"off", L"/auto-fit=yes", L"--ping"}, s, o, e));
+#else
+    CHECK(Cmd({L"--seconds", L"--panel", L"off", L"--auto-fit=yes", L"--ping"}, s, o, e));
+    CHECK(!Cmd({L"/etc/a.ini", L"/etc/b.ini"}, s, o, e));       // on Linux /... is a settings file path, not an option
+#endif
     CHECK(s.showSeconds && !s.showPanel && s.autoFit && s.pingEnabled);
     s.useLocal = false;
     CHECK(Cmd({L"--local-time"}, s, o, e) && s.useLocal);
@@ -343,6 +356,16 @@ static void TestPlacement()
     CHECK(c.left == -1260 && c.right == -20 && c.top == 150 && c.bottom == 850);
     c = CenterInArea(1500, 700, m3);                         // wider than the area: shrunk to the width
     CHECK(c.left == -1280 && c.right == 0 && c.top == 150 && c.bottom == 850);
+    // nearest area: most overlap wins; otherwise the closest one
+    CHECK(NearestAreaIndex(inside, both, 2) == 0);
+    CHECK(NearestAreaIndex(onSecond, both, 2) == 1);
+    RECT straddle = { 1500, 100, 3000, 800 };                // more of it on the second monitor
+    CHECK(NearestAreaIndex(straddle, both, 2) == 1);
+    CHECK(NearestAreaIndex(away, both, 2) == 1);             // far to the right: nearest is the right-hand monitor
+    CHECK(NearestAreaIndex(below, both, 2) == 0);            // below the left-hand part of the screen
+    RECT farLeft = { -9000, 300, -7800, 900 };
+    CHECK(NearestAreaIndex(farLeft, three, 3) == 2);         // nearest to the monitor on the left
+    CHECK(NearestAreaIndex(inside, both, 0) == -1);
     c = CenterInArea(3000, 2000, m1);                        // larger than the area: shrunk to fit
     CHECK(c.left == 0 && c.top == 0 && c.right == 1920 && c.bottom == 1040);
 }
@@ -350,6 +373,97 @@ static void TestPlacement()
 /**
  * @brief  Run every test and report the result.
  * @return 0 if every check passed, 1 otherwise.
+ */
+#ifndef _WIN32
+/**
+ * @brief  Read a whole file.
+ * @param[in] path  File to read.
+ * @return The contents (empty if it cannot be opened).
+ */
+static std::string Slurp(const std::string& path)
+{
+    std::ifstream f(path, std::ios::binary);
+    std::stringstream ss; ss << f.rdbuf();
+    return ss.str();
+}
+
+/**
+ * @brief  Full-path helper for BuildStartupSettings(): the tests only use absolute names.
+ * @param[in] n  File name.
+ * @return @p n unchanged.
+ */
+static std::wstring TestFullPath(const std::wstring& n) { return n; }
+
+/** Linux-only checks: the UTF-8 conversion, the time shims, the INI file and the start-up logic. */
+static void TestLinuxPlatform()
+{
+    // UTF-8 conversion round trip (with a non-ASCII character).
+    std::wstring w = L"Caf\u00e9 \u20ac";
+    CHECK(Utf8ToWide(WideToUtf8(w)) == w);
+    CHECK(WideToUtf8(L"A") == "A");
+    CHECK(Utf8ToWide(std::string("\xff", 1)) == L"\ufffd");
+
+    // Time shims against known values: 2000-03-01 12:34:56 UTC.
+    SYSTEMTIME st = ST(2000, 3, 1, 12, 34, 56);
+    FILETIME ft; CHECK(SystemTimeToFileTime(&st, &ft));
+    ULARGE_INTEGER u; u.LowPart = ft.dwLowDateTime; u.HighPart = ft.dwHighDateTime;
+    CHECK(u.QuadPart == 125963876960000000ULL);
+    SYSTEMTIME back; CHECK(FileTimeToSystemTime(&ft, &back));
+    CHECK(back.wYear == 2000 && back.wMonth == 3 && back.wDay == 1 && back.wHour == 12 && back.wMinute == 34 && back.wSecond == 56);
+    CHECK(back.wDayOfWeek == 3);                                  // a Wednesday
+    SYSTEMTIME bad = ST(2001, 2, 29); CHECK(!SystemTimeToFileTime(&bad, &ft));   // not a leap year
+
+    // INI file: case-insensitive reads, writes preserve unrelated content.
+    char tmpl[] = "/tmp/pss_testXXXXXX";
+    char* dir = mkdtemp(tmpl);
+    CHECK(dir != NULL);
+    if (!dir) return;
+    std::string ini = std::string(dir) + "/t.ini";
+    g_iniPath = Utf8ToWide(ini);
+    CHECK(!IniFileExists());
+    CHECK(IniWriteString(L"Clock", L"FontName", L"Caf\u00e9 Mono"));
+    CHECK(IniFileExists());
+    CHECK_STR(IniReadString(L"clock", L"FONTNAME", L"x"), L"Caf\u00e9 Mono");
+    CHECK_STR(IniReadString(L"Clock", L"Missing", L"dflt"), L"dflt");
+    { std::ofstream f(ini, std::ios::app); f << "\n[Other]\n; a comment\nKeep=this\n"; }
+    CHECK(IniWriteString(L"Clock", L"FontName", L"Plain"));
+    CHECK(IniWriteString(L"Clock", L"FontSize", L"123"));
+    CHECK_STR(IniReadString(L"Clock", L"FontName", L""), L"Plain");
+    CHECK_STR(IniReadString(L"Other", L"Keep", L""), L"this");
+    CHECK(Slurp(ini).find("; a comment") != std::string::npos);
+
+    // Settings round trip through the file.
+    Settings keep = g;
+    g.fontSize = 222; g.metScale = 150; g.startFullscreen = true; g.centerOffscreen = false; g.showSeconds = false;
+    CHECK(SaveSettings());
+    g.fontSize = 100; g.metScale = 100; g.startFullscreen = false; g.centerOffscreen = true; g.showSeconds = true;
+    CHECK(LoadSettings());
+    CHECK(g.fontSize == 222 && g.metScale == 150 && g.startFullscreen && !g.centerOffscreen && !g.showSeconds);
+    g = keep;
+
+    // Start-up: --save-only writes the file and exits; a missing --config file is exit code 2.
+    std::string ini2 = std::string(dir) + "/s.ini";
+    std::vector<std::wstring> a = { L"--defaults", L"--size", L"150", L"--fullscreen", L"--save-only", Utf8ToWide(ini2) };
+    std::vector<wchar_t*> p; for (auto& x : a) p.push_back(&x[0]);
+    CmdOptions o; std::wstring msg; bool err = false, quit = false;
+    int rc = BuildStartupSettings((int)p.size(), p.data(), TestFullPath, o, msg, err, quit);
+    CHECK(rc == 0 && quit);
+    std::string txt = Slurp(ini2);
+    CHECK(txt.find("FontSize=150") != std::string::npos && txt.find("StartFullScreen=1") != std::string::npos);
+
+    std::vector<std::wstring> b = { L"--config", Utf8ToWide(std::string(dir) + "/nope.ini") };
+    std::vector<wchar_t*> q; for (auto& x : b) q.push_back(&x[0]);
+    msg.clear(); err = quit = false;
+    rc = BuildStartupSettings((int)q.size(), q.data(), TestFullPath, o, msg, err, quit);
+    CHECK(rc == 2 && quit && err && !msg.empty());
+
+    unlink(ini.c_str()); unlink(ini2.c_str()); rmdir(dir);
+}
+#endif
+
+/**
+ * @brief  Run every test.
+ * @return 0 if every check passed, otherwise 1.
  */
 int main()
 {
@@ -359,6 +473,9 @@ int main()
     TestMet();
     TestCmdLine();
     TestPlacement();
+#ifndef _WIN32
+    TestLinuxPlatform();
+#endif
     wprintf(L"%d checks, %d failed\n", g_checks, g_failed);
     return g_failed == 0 ? 0 : 1;
 }

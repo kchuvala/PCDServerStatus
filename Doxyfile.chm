@@ -7,6 +7,7 @@ INPUT                  = README.md TESTPLAN.md doc core src gtk res tests
 FILE_PATTERNS          = *.md *.dox *.h *.cpp *.rc
 RECURSIVE              = YES
 EXAMPLE_PATH           = .
+IMAGE_PATH             = doc/images
 # README.md is the main page of the generated documentation.
 USE_MDFILE_AS_MAINPAGE = README.md
 EXTRACT_ALL            = NO

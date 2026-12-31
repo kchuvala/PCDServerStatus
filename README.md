@@ -1,5 +1,7 @@
 # PCDServerStatus
 
+![PCDServerStatus logo](doc/images/pss_logo.png)
+
 A large-format "GMT" clock for Windows (and, with a separate GTK front end, Linux) with a very simple built-in network status monitor.
 It shows the current time in a large font, and (optionally) pings an IPv4
 address or host name on a schedule and changes the window background color to show whether
@@ -128,6 +130,9 @@ Linux notes:
 
 Run `PCDServerStatus.exe`. The main clock and option MET fill the upper part of the window; the
 control panel is along the bottom if configured to be displayed. 
+
+![PCDServerStatus main window, showing the clock, ping status line and control panel](doc/images/pss_display.png)
+
 The control panel (both group boxes, every control and its text) is drawn
 50% larger than the standard Windows size for readability, on top of the
 normal DPI scaling; change `UI_ZOOM_PCT` in the source to adjust this. The

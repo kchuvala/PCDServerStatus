@@ -1,6 +1,10 @@
 # PCDServerStatus
 
+<!-- @cond GITHUB_ONLY
+-->
 ![PCDServerStatus logo](doc/images/pss_logo.png)
+<!-- @endcond
+-->
 
 A large-format "GMT" clock for Windows (and, with a separate GTK front end, Linux) with a very simple built-in network status monitor.
 It shows the current time in a large font, and (optionally) pings an IPv4

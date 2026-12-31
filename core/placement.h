@@ -7,7 +7,8 @@
  * unit-tested without any monitors.
  */
 #pragma once
-#include "common.h"
+#include "platform.h"
 
 bool IsWindowReachable(const RECT& win, const RECT* areas, int count, int titleH, int minW);
 RECT CenterInArea(int w, int h, const RECT& area);
+int  NearestAreaIndex(const RECT& win, const RECT* areas, int count);

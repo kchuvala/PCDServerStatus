@@ -72,6 +72,7 @@
 #include "input.h"
 #include "cmdline.h"
 #include "placement.h"
+#include "startup.h"
 #include <shellapi.h>
 
 HINSTANCE g_hInst;
@@ -445,18 +446,11 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         return 0;
 
     case WM_PING_DONE: {
-        g_pingBusy = false;
         PingResult* r = (PingResult*)lp;
-        if (!r) return 0;
+        if (!r) { g_pingBusy = false; return 0; }
         PingResult res = *r;
         delete r;
-        if (!g.pingEnabled) return 0;
-        if (res.gen != g_pingGen) return 0;      // stale result for an old address
-        g_state = res.ok ? PS_ONLINE : PS_OFFLINE;
-        g_unresolved = res.unresolved;
-        g_resolvedAddr = res.addr;
-        g_rtt = res.rtt;
-        g_nextPing = GetTickCount64() + (ULONGLONG)g.intervalSec * 1000ULL;
+        if (!ApplyPingResult(res)) return 0;
         g_lastSig.clear();
         OnTick(hwnd);
         InvalidateDisplay(hwnd);
@@ -672,6 +666,19 @@ static void ShowTextToUser(const std::wstring& text, bool error)
 }
 
 /**
+ * @brief  Turn a settings file name from the command line into a full path.
+ *
+ * @param[in] name  File name as typed (absolute or relative to the current folder).
+ * @return The full path, or @p name unchanged if it cannot be resolved.
+ */
+static std::wstring FullPathOf(const std::wstring& name)
+{
+    wchar_t full[MAX_PATH];
+    DWORD len = GetFullPathNameW(name.c_str(), MAX_PATH, full, NULL);
+    return (len > 0 && len < MAX_PATH) ? std::wstring(full) : name;
+}
+
+/**
  * @brief  Apply the command line to the settings.
  *
  * The command line is parsed twice: first to find out which settings file to
@@ -686,61 +693,16 @@ static void ShowTextToUser(const std::wstring& text, bool error)
  */
 static int ProcessCommandLine(CmdOptions& o, bool& exitNow)
 {
-    exitNow = false;
     int argc = 0;
     wchar_t** argvAll = CommandLineToArgvW(GetCommandLineW(), &argc);
     int n = argc > 0 ? argc - 1 : 0;                 // skip the program name
     wchar_t** args = argvAll ? argvAll + 1 : NULL;
 
-    o = CmdOptions();
-    o.help = o.useDefaults = o.hasConfig = o.save = o.saveOnly = false;
-
-    // Pass 1: which settings file, and are there any errors?
-    Settings scratch = g;
-    std::wstring errors;
-    ParseCommandLine(n, args, scratch, o, errors);
-    if (!errors.empty()) {
-        ShowTextToUser(L"Invalid command line:\n" + errors + L"\nUse --help to list the options.", true);
-        LocalFree(argvAll);
-        exitNow = true; return 2;
-    }
-    if (o.help) {
-        ShowTextToUser(CommandLineUsage(), false);
-        LocalFree(argvAll);
-        exitNow = true; return 0;
-    }
-
-    // The settings file: the one named on the command line, or the default one.
-    if (o.hasConfig) {
-        wchar_t full[MAX_PATH];
-        DWORD len = GetFullPathNameW(o.configFile.c_str(), MAX_PATH, full, NULL);
-        g_iniPath = (len > 0 && len < MAX_PATH) ? full : o.configFile;
-    }
-
-    SetDefaults();
-    if (!o.useDefaults) {
-        bool found = LoadSettings();
-        if (!found && o.hasConfig && !o.save && !o.saveOnly) {
-            ShowTextToUser(L"Settings file not found:\n  " + g_iniPath, true);
-            LocalFree(argvAll);
-            exitNow = true; return 2;
-        }
-    }
-
-    // Pass 2: the individual options override what the file said.
-    CmdOptions again = CmdOptions();
-    again.help = again.useDefaults = again.hasConfig = again.save = again.saveOnly = false;
-    ParseCommandLine(n, args, g, again, errors);
-    LocalFree(argvAll);
-
-    if (o.save || o.saveOnly) {
-        if (!SaveSettings()) {
-            ShowTextToUser(L"Could not write settings to:\n  " + g_iniPath, true);
-            exitNow = true; return 1;
-        }
-        if (o.saveOnly) { exitNow = true; return 0; }
-    }
-    return 0;
+    std::wstring message; bool isError = false;
+    int rc = BuildStartupSettings(n, args, FullPathOf, o, message, isError, exitNow);
+    if (argvAll) LocalFree(argvAll);
+    if (!message.empty()) ShowTextToUser(message, isError);
+    return rc;
 }
 
 /**
@@ -818,7 +780,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow)
     AppendMenuW(file, MF_SEPARATOR, 0, NULL);
     AppendMenuW(file, MF_STRING, IDM_EXIT, L"E&xit");
     HMENU view = CreatePopupMenu();
-    AppendMenuW(view, MF_STRING, IDM_SHOWPANEL, L"Show &Controls\tO");
+    AppendMenuW(view, MF_STRING, IDM_SHOWPANEL, L"Se&ttings...\tO");
     AppendMenuW(view, MF_SEPARATOR, 0, NULL);
     AppendMenuW(view, MF_STRING, IDM_VIEW_MET,     L"Show &MET\tM");
     AppendMenuW(view, MF_STRING, IDM_VIEW_SECONDS, L"Show &Seconds\t:");

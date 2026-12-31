@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PCDServerStatus
+Comment=Large-format GMT clock and mission elapsed time, with a ping status monitor
+Exec=pcdserverstatus
+Icon=pcdserverstatus
+Terminal=false
+Categories=Utility;
+Keywords=clock;GMT;UTC;MET;ping;

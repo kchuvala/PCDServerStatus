@@ -6,7 +6,7 @@
  * The INI file has three sections: [Clock], [Ping] and [Application].
  */
 #pragma once
-#include "common.h"
+#include "platform.h"
 
 /**
  * All user-configurable settings.  These are what is saved to and loaded from
@@ -59,6 +59,35 @@ inline bool PanelShown() { return g.showPanel && !g_fullscreen; }
 extern std::wstring g_iniPath;
 
 void TrimInPlace(wchar_t* s);
+
+// ---- Supplied by the platform / front end (see src/winsettings.cpp and core/inifile.cpp)
+
+/** @return true if the settings file exists. */
+bool         IniFileExists();
+
+/**
+ * @brief  Read a string value from the settings file.
+ *
+ * @param[in] sec  Section name.
+ * @param[in] key  Key name.
+ * @param[in] def  Value returned when the key does not exist.
+ * @return The value, or @p def.
+ */
+std::wstring IniReadString(const wchar_t* sec, const wchar_t* key, const wchar_t* def);
+
+/**
+ * @brief  Write a string value to the settings file (other content of the file is kept).
+ *
+ * @param[in] sec  Section name.
+ * @param[in] key  Key name.
+ * @param[in] val  Value to store.
+ * @return true on success.
+ */
+bool         IniWriteString(const wchar_t* sec, const wchar_t* key, const wchar_t* val);
+
+/** Copy the window position, size and state into Settings (called by SaveSettings(); supplied by the front end). */
+void         CaptureWindowSettings();
+
 void SetDefaults();
 bool LoadSettings();
 bool SaveSettings();

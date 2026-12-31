@@ -5,7 +5,6 @@
  */
 #include "settings.h"
 #include "timefmt.h"
-#include "dpi.h"
 
 Settings g;
 std::wstring g_iniPath;
@@ -78,9 +77,7 @@ void SetDefaults()
  */
 static std::wstring GetIniStr(const wchar_t* sec, const wchar_t* key, const wchar_t* def)
 {
-    wchar_t buf[512];
-    GetPrivateProfileStringW(sec, key, def, buf, 512, g_iniPath.c_str());
-    return buf;
+    return IniReadString(sec, key, def);
 }
 
 /**
@@ -151,7 +148,7 @@ static COLORREF GetIniColor(const wchar_t* sec, const wchar_t* key, COLORREF def
  */
 static bool PutIni(const wchar_t* sec, const wchar_t* key, const wchar_t* val)
 {
-    return WritePrivateProfileStringW(sec, key, val, g_iniPath.c_str()) != FALSE;
+    return IniWriteString(sec, key, val);
 }
 
 /**
@@ -206,7 +203,7 @@ static bool PutIniColor(const wchar_t* sec, const wchar_t* key, COLORREF c)
  */
 bool LoadSettings()
 {
-    if (GetFileAttributesW(g_iniPath.c_str()) == INVALID_FILE_ATTRIBUTES) return false;
+    if (!IniFileExists()) return false;
 
     // [Clock]
     std::wstring f = GetIniStr(L"Clock", L"FontName", g.fontName);
@@ -263,22 +260,14 @@ bool LoadSettings()
  * @brief  Save all settings to the INI file.
  *
  * The current window placement (restored position/size and maximized state) is
- * captured first, then every setting is written to the [Clock], [Ping] and
+ * captured first (by the front end, via CaptureWindowSettings()), then every setting is written to the [Clock], [Ping] and
  * [Application] sections.
  *
  * @return true if every value was written successfully; false otherwise.
  */
 bool SaveSettings()
 {
-    WINDOWPLACEMENT wp = {}; wp.length = sizeof(wp);
-    if (g_hwnd && GetRestoredPlacement(&wp)) {
-        g.winX = wp.rcNormalPosition.left;
-        g.winY = wp.rcNormalPosition.top;
-        g.winW = wp.rcNormalPosition.right - wp.rcNormalPosition.left;
-        g.winH = wp.rcNormalPosition.bottom - wp.rcNormalPosition.top;
-        g.winDpi = (int)g_dpi;
-        g.maximized = (wp.showCmd == SW_SHOWMAXIMIZED) || (wp.flags & WPF_RESTORETOMAXIMIZED);
-    }
+    CaptureWindowSettings();      // the front end records the current window placement
 
     bool ok = true;
     ok &= PutIni    (L"Clock", L"FontName",    g.fontName);

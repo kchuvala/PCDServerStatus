@@ -2,10 +2,11 @@
 PROJECT_NAME           = "PCDServerStatus"
 PROJECT_LOGO            = doc/images/pss_logo.png
 PROJECT_BRIEF          = "GMT / MET clock and ping monitor for Windows"
-OUTPUT_DIRECTORY       = docs_chm
-INPUT                  = README.md TESTPLAN.md doc src res tests
+OUTPUT_DIRECTORY       = build/chm
+INPUT                  = README.md TESTPLAN.md doc core src gtk res tests
 FILE_PATTERNS          = *.md *.dox *.h *.cpp *.rc
 RECURSIVE              = YES
+EXAMPLE_PATH           = .
 # README.md is the main page of the generated documentation.
 USE_MDFILE_AS_MAINPAGE = README.md
 EXTRACT_ALL            = NO
@@ -31,7 +32,7 @@ HTML_DYNAMIC_MENUS     = NO
 HTML_CODE_FOLDING      = NO
 HTML_COLORSTYLE        = LIGHT
 CHM_FILE               = PCDServerStatus.chm
-HHC_LOCATION           = "C:\Program Files (x86)\HTML Help Workshop\hhc.exe"
+HHC_LOCATION           = "hhc.exe"
 
 # Branding: custom footer (small logo, project name, team name) and its style.
 HTML_FOOTER            = doc/footer.html

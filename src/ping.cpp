@@ -7,14 +7,7 @@
 #include "settings.h"
 #include "timefmt.h"
 #include "display.h"
-
-PingState g_state      = PS_UNKNOWN;
-DWORD     g_rtt        = 0;
-bool      g_pingBusy   = false;
-DWORD     g_pingGen    = 0;
-ULONGLONG g_nextPing   = 0;
-bool      g_unresolved = false;
-DWORD     g_resolvedAddr = 0;
+#include "pingstate.h"
 
 /** Work item handed to the ping thread (allocated by StartPing(), freed by the thread). */
 struct PingJob {
@@ -110,10 +103,7 @@ static DWORD WINAPI PingThread(LPVOID p)
 void StartPing(HWND hwnd)
 {
     if (ClassifyAddress(g.address, NULL) == ADDR_INVALID) {
-        g_state = PS_INVALID;
-        g_unresolved = false;
-        g_resolvedAddr = 0;
-        g_nextPing = GetTickCount64() + (ULONGLONG)g.intervalSec * 1000ULL;
+        MarkAddressInvalid();
         InvalidateDisplay(hwnd);
         return;
     }
@@ -127,73 +117,8 @@ void StartPing(HWND hwnd)
     if (!th) {
         delete j;
         g_pingBusy = false;
-        g_nextPing = GetTickCount64() + (ULONGLONG)g.intervalSec * 1000ULL;
+        ScheduleNextPing();
         return;
     }
     CloseHandle(th);
-}
-
-/**
- * @brief  Reset the ping state and schedule the next ping.
- *
- * Increments the ping generation (so results of any in-flight ping are
- * ignored) and sets the state to unknown.
- *
- * @param[in] delayMs  Delay before the next ping, in milliseconds.
- * Output: none (void).
- */
-void RestartPingSchedule(ULONGLONG delayMs)
-{
-    g_pingGen++;
-    g_state = PS_UNKNOWN;
-    g_unresolved = false;
-    g_resolvedAddr = 0;
-    g_nextPing = GetTickCount64() + delayMs;
-}
-
-/**
- * @brief  Build the text for the next-ping countdown.
- *
- * @param[in] now  Current tick count in milliseconds (GetTickCount64()).
- * @return "Ping disabled", "Pinging..." or "Next ping in M:SS" depending on
- *         the ping state.
- */
-std::wstring CountdownText(ULONGLONG now)
-{
-    if (!g.pingEnabled) return L"Ping disabled";
-    if (g_pingBusy)     return L"Pinging...";
-    LONGLONG ms = (LONGLONG)g_nextPing - (LONGLONG)now;
-    ULONGLONG secs = ms <= 0 ? 0 : (ULONGLONG)((ms + 999) / 1000);
-    return L"Next ping in " + FormatCountdown(secs);
-}
-
-/**
- * @brief  Describe the result of the most recent ping.
- *
- * @return "ON-LINE (n ms)", "OFF-LINE", "OFF-LINE (host not found)",
- *         "INVALID HOST" or "checking...".
- */
-std::wstring StatusWord()
-{
-    switch (g_state) {
-    case PS_ONLINE: {
-        wchar_t b[64];
-        if (g_rtt == 0) return L"ON-LINE (<1 ms)";
-        _snwprintf(b, 64, L"ON-LINE (%lu ms)", (unsigned long)g_rtt); b[63] = 0;
-        return b;
-    }
-    case PS_OFFLINE: return g_unresolved ? L"OFF-LINE (host not found)" : L"OFF-LINE";
-    case PS_INVALID: return L"INVALID HOST";
-    default:         return L"checking...";
-    }
-}
-
-/**
- * @brief  Build the text for the status label in the control panel.
- *
- * @return "Status: " followed by the ping result, or "Status: ping disabled".
- */
-std::wstring StatusLabelText()
-{
-    return g.pingEnabled ? L"Status: " + StatusWord() : std::wstring(L"Status: ping disabled");
 }

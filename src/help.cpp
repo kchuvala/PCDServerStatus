@@ -4,31 +4,10 @@
  * @ingroup mod_help
  */
 #include "help.h"
+#include "helptext.h"
 #include "dpi.h"
 #include "panel.h"
 #include "display.h"
-
-/** One line of the help screen: a key (or keys) and what it does. */
-struct HelpRow {
-    const wchar_t* keys;   ///< The key or keys, e.g. L"O or o".
-    const wchar_t* text;   ///< What the key does.
-};
-
-/** The keyboard and mouse shortcuts listed on the help screen. */
-static const HelpRow HELP_ROWS[] = {
-    { L"O  or  o",        L"Show or hide the settings panel" },
-    { L"+",               L"Increase the MET size (5% steps, up to 300% of GMT)" },
-    { L"-",               L"Decrease the MET size (5% steps, down to 10% of GMT)" },
-    { L"S  or  s",        L"Save settings to the configuration file" },
-    { L"L  or  l",        L"Load settings from the configuration file" },
-    { L"P  or  p",        L"Ping now" },
-    { L"M  or  m",        L"Show or hide the Mission Elapsed Time (MET)" },
-    { L"G  or  g",        L"Switch the main clock between local time and GMT" },
-    { L":  or  ;",        L"Show or hide seconds (GMT and MET)" },
-    { L"Mouse wheel",     L"Scale the MET display up or down (hold Ctrl for 1% steps)" },
-    { L"F11  (Esc exits)", L"Switch full-screen mode on or off; Esc leaves it" },
-    { L"H, h, ?  or  F1", L"Show this help screen" },
-};
 
 /*
  * Help-window layout, in 96-DPI units before UiScale().  Everything below the
@@ -45,11 +24,14 @@ static const int HELP_BTN_H     = 28;    ///< OK button height.
 static const int HELP_BOTTOM    = 16;    ///< Margin below the OK button.
 static const int HELP_CLIENT_W  = 520;   ///< Client-area width.
 
-/** Number of rows in HELP_ROWS. */
-static const int HELP_ROW_COUNT = (int)(sizeof(HELP_ROWS) / sizeof(HELP_ROWS[0]));
+/** @return The table of shortcuts (shared with the other front ends). */
+static const HelpRow* Rows() { int n = 0; return HelpRows(&n); }
+
+/** @return The number of rows in the table. */
+static int RowCount() { int n = 0; HelpRows(&n); return n; }
 
 /** @return Top of the note below the table (96-DPI units). */
-static int HelpNoteTop() { return HELP_ROW_TOP + HELP_ROW_COUNT * HELP_ROW_PITCH + HELP_NOTE_GAP; }
+static int HelpNoteTop() { return HELP_ROW_TOP + RowCount() * HELP_ROW_PITCH + HELP_NOTE_GAP; }
 /** @return Top of the OK button (96-DPI units). */
 static int HelpButtonTop() { return HelpNoteTop() + HELP_NOTE_H + HELP_BTN_GAP; }
 /** @return Client-area height of the help window (96-DPI units). */
@@ -101,16 +83,16 @@ static LRESULT CALLBACK HelpProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         lf.lfWeight = FW_BOLD;
         HFONT bf = CreateFontIndirectW(&lf);
 
-        for (int i = 0; i < HELP_ROW_COUNT; i++) {
+        for (int i = 0; i < RowCount(); i++) {
             int y = UiScale(HELP_ROW_TOP + i * HELP_ROW_PITCH);
             RECT cap = { UiScale(20), y, UiScale(160), y + UiScale(26) };      // "key cap"
             FillRect(dc, &cap, (HBRUSH)GetStockObject(WHITE_BRUSH));
             DrawEdge(dc, &cap, EDGE_RAISED, BF_RECT);
             of = SelectObject(dc, bf);
-            DrawTextW(dc, HELP_ROWS[i].keys, -1, &cap, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+            DrawTextW(dc, Rows()[i].keys, -1, &cap, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
             SelectObject(dc, g_guiFont);
             RECT dr = { UiScale(174), y, UiScale(504), y + UiScale(26) };
-            DrawTextW(dc, HELP_ROWS[i].text, -1, &dr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+            DrawTextW(dc, Rows()[i].text, -1, &dr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
             SelectObject(dc, of);
         }
         DeleteObject(bf);

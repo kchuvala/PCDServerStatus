@@ -1,1 +1,1 @@
-Place pss_logo.png (project logo, shown in the page header) and pss_logo_small.png (footer logo) in this folder before running 'make docs'.
+pss_logo.png (project logo, shown in the page header) and pss_logo_small.png (footer logo) are used by 'make docs' and 'make chm'. The other images (pss_logo_large.png, pss_icon.png, pss_display.png) are for general use, e.g. in the README.

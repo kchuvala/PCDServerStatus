@@ -115,7 +115,7 @@ be lost: at the next start it is moved to the center of the nearest monitor (thi
 | **F11** | Full-screen mode on or off |
 | **Esc** | Leave full-screen mode |
 | **M** | Show or hide the MET |
-| **:** or **;** | Show or hide seconds |
+| <b>:</b> or <b>;</b> | Show or hide seconds |
 | **G** | Switch between GMT and local time |
 | **+** / **-** | Make the MET bigger / smaller by 5 points |
 | **Mouse wheel** | Same as **+** / **-** (with **Ctrl**: 1 point) |

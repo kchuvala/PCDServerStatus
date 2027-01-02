@@ -139,6 +139,8 @@ clock first and try again. **F1** works everywhere.
 | **View ▸ Show MET**, **Show Seconds**, **24-Hour Time**, **Local Time instead of GMT**, **Auto-fit to Window** | The same as the matching settings. |
 | **View ▸ Full Screen** | Full-screen mode on or off. |
 | **Help ▸ Keyboard Shortcuts** | The list of shortcuts. |
+| **Help ▸ User's Guide** | Opens this guide in your usual Markdown viewer or text editor. On Windows the file `users-guide.md` must be next to the program (or in a `doc` folder beside it). |
+| **Help ▸ About** | The program icon, version, author and license. |
 
 A tick next to an item means it is on.
 

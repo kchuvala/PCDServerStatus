@@ -158,11 +158,14 @@ install: linux
 	install -Dm755 $(LX_BIN) $(DESTDIR)$(PREFIX)/bin/pcdserverstatus
 	install -Dm644 $(GTK_DIR)/pcdserverstatus.desktop $(DESTDIR)$(PREFIX)/share/applications/pcdserverstatus.desktop
 	install -Dm644 res/pcdserverstatus.png $(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps/pcdserverstatus.png
+	install -Dm644 doc/users-guide.md $(DESTDIR)$(PREFIX)/share/doc/pcdserverstatus/users-guide.md
+	install -Dm644 LICENSE $(DESTDIR)$(PREFIX)/share/doc/pcdserverstatus/LICENSE
 
 uninstall:
 	$(RM) $(DESTDIR)$(PREFIX)/bin/pcdserverstatus
 	$(RM) $(DESTDIR)$(PREFIX)/share/applications/pcdserverstatus.desktop
 	$(RM) $(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps/pcdserverstatus.png
+	$(RM) -r $(DESTDIR)$(PREFIX)/share/doc/pcdserverstatus
 
 # Debian package (Debian, Ubuntu and derivatives such as Xubuntu and Kubuntu).
 deb: linux

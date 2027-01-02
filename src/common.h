@@ -81,6 +81,8 @@ enum MenuId {
     IDM_EXIT,         ///< File > Exit.
     IDM_SHOWPANEL,    ///< View > Settings... (toggle).
     IDM_HELP,         ///< Help > Keyboard Shortcuts.
+    IDM_USERGUIDE,    ///< Help > User's Guide.
+    IDM_ABOUT,        ///< Help > About.
     IDM_VIEW_MET,     ///< View > Show MET (toggle).
     IDM_VIEW_SECONDS, ///< View > Show Seconds (toggle).
     IDM_VIEW_24H,     ///< View > 24-Hour Time (toggle).

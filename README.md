@@ -226,6 +226,10 @@ the list instead) and is limited to 10–300% like the MET size box.
 - **File ▸ Center Window if Off-screen at Start-up** turns the start-up position check on or off
   (see *Start-up placement* below); it takes effect the next time the program starts.
 - **View ▸ Full Screen** (F11) switches full-screen mode on and off.
+- **Help ▸ User's Guide** opens `users-guide.md` in the program your system uses for Markdown files (Notepad on Windows if there is none).
+  The program looks for it in its own folder, in a `doc` folder beside it, and in the project's `doc` folder; copy the file next to
+  `PCDServerStatus.exe` if you move the program. The Linux package installs it under `/usr/share/doc/pcdserverstatus/`.
+- **Help ▸ About** shows the program icon, version, author and license.
 - **View ▸ Settings...** hides or shows the control panel, leaving just the
   clock — useful for a clean display. Your choice is remembered in the
   settings file.
@@ -347,6 +351,7 @@ Notes:
 | `src/panel.h/.cpp`          | Settings panel: control creation, layout, syncing              |
 | `src/input.h/.cpp`          | Keyboard shortcuts and mouse-wheel handling                    |
 | `src/help.h/.cpp`           | Help screen                                                    |
+| `src/about.cpp`             | Help > User's Guide and Help > About                           |
 | `src/dpi.h/.cpp`            | DPI awareness and scaling helpers                              |
 | `gtk/` | **Linux front end** (GTK 3): |
 | `gtk/gtk_main.cpp`          | `main`, main window, menus, shortcuts, full-screen, placement  |

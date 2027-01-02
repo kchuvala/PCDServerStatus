@@ -610,6 +610,12 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         case IDM_HELP:
             ShowHelp(hwnd);
             break;
+        case IDM_USERGUIDE:
+            ShowUserGuide(hwnd);
+            break;
+        case IDM_ABOUT:
+            ShowAbout(hwnd);
+            break;
         case IDM_EXIT:
             SendMessageW(hwnd, WM_CLOSE, 0, 0);
             break;
@@ -792,6 +798,9 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow)
     AppendMenuW(g_hMenu, MF_POPUP, (UINT_PTR)file, L"&File");
     HMENU help = CreatePopupMenu();
     AppendMenuW(help, MF_STRING, IDM_HELP, L"&Keyboard Shortcuts\tF1");
+    AppendMenuW(help, MF_STRING, IDM_USERGUIDE, L"&User's Guide");
+    AppendMenuW(help, MF_SEPARATOR, 0, NULL);
+    AppendMenuW(help, MF_STRING, IDM_ABOUT, L"&About PCDServerStatus");
     AppendMenuW(g_hMenu, MF_POPUP, (UINT_PTR)view, L"&View");
     AppendMenuW(g_hMenu, MF_POPUP, (UINT_PTR)help, L"&Help");
 

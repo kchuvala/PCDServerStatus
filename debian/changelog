@@ -1,0 +1,6 @@
+pcdserverstatus (1.0) unstable; urgency=medium
+
+  * Initial Debian packaging: GTK 3 front end, desktop entry, icon and
+    user's guide.
+
+ -- Keith G. Chuvala <7264269+kchuvala@users.noreply.github.com>  Fri, 01 Jan 2027 20:41:37 -0600

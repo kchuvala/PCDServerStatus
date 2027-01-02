@@ -6,3 +6,9 @@ build/
 build-linux/
 *.deb
 *.tar.gz
+debian/.debhelper/
+debian/pcdserverstatus/
+debian/files
+debian/*.substvars
+debian/*.debhelper.log
+debian/debhelper-build-stamp

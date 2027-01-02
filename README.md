@@ -86,7 +86,7 @@ Either route should produce `PCDServerStatus.exe` in the `build/` folder. Make t
 | `make chm`       | Generate PCDServerStatus.chm into `docs` (needs `doxygen` and `hhc.exe`) |
 | `make linux`     | Native Linux build of the GTK front end (see below)             |
 | `make test-linux`| Build and run the unit tests natively on Linux                  |
-| `make install`, `make deb` | Install on Linux, or build a Debian package (see below) |
+| `make install`, `make deb` | Install on Linux, or build a quick Debian package (see below) |
 | `make clean`     | Remove the executables and compiled objects                     |
 | `make distclean` | `clean`, plus remove old `docs/`                                  |
 | `make help`      | List the targets                                                |
@@ -114,6 +114,7 @@ make test-linux     # optional: run the unit tests natively
 | Method | Command |
 |--------|---------|
 | Debian package (recommended on Debian, Ubuntu, Mint ...) | `make deb`, then `sudo apt install ./build-linux/pcdserverstatus_*.deb`. It installs the program, a menu entry and the icon, and pulls in GTK 3 if it is missing. Works the same on XFCE, KDE, GNOME and others. |
+| Debian package, the standard way | `sudo apt install debhelper pkgconf libgtk-3-dev`, then `dpkg-buildpackage -us -uc -b` in the project folder. The `.deb` is written to the parent folder. The `debian/` folder holds the control, changelog, copyright and rules files and a manual page; the unit tests run during the build, and the package gets the Debian hardening flags and dependencies worked out automatically. Use `dpkg-buildpackage -S -us -uc` for a source package. |
 | Any distribution, from source | `sudo make install` (to `/usr/local`; use `PREFIX=/usr` or `DESTDIR=...` to change this). `sudo make uninstall` removes it. |
 | Without installing | Run `build-linux/pcdserverstatus` directly. |
 
@@ -352,6 +353,7 @@ Notes:
 | `src/input.h/.cpp`          | Keyboard shortcuts and mouse-wheel handling                    |
 | `src/help.h/.cpp`           | Help screen                                                    |
 | `src/about.cpp`             | Help > User's Guide and Help > About                           |
+| `debian/`                   | Debian packaging (`control`, `changelog`, `copyright`, `rules`, manual page) for `dpkg-buildpackage` |
 | `doc/users-guide.html`      | The user's guide as one web page (generated from `users-guide.md` with `make guide`; commit it after editing the guide) |
 | `src/dpi.h/.cpp`            | DPI awareness and scaling helpers                              |
 | `gtk/` | **Linux front end** (GTK 3): |

@@ -1,0 +1,102 @@
+.TH PCDSERVERSTATUS 1 "January 2027" "pcdserverstatus 1.0" "User Commands"
+.SH NAME
+pcdserverstatus \- large-format GMT clock, Mission Elapsed Time and ping status monitor
+.SH SYNOPSIS
+.B pcdserverstatus
+[\fIoptions\fR] [\fIsettings-file\fR]
+.SH DESCRIPTION
+.B pcdserverstatus
+shows GMT (or the local time) and an optional Mission Elapsed Time (MET) in a large font.
+It can ping a host on a schedule and changes the window background color to show whether the
+host is on-line or off-line.
+.PP
+Every setting can be changed in the settings panel, with the keyboard, or with the command-line options below.
+Press F1 in the program for the list of keyboard shortcuts, or choose Help, User's Guide.
+.SH OPTIONS
+Options are written \fB\-\-name value\fR or \fB\-\-name=value\fR.
+On/off options take an optional \fBon\fR, \fBoff\fR, \fBtrue\fR, \fBfalse\fR, \fByes\fR, \fBno\fR, \fB1\fR or \fB0\fR; with no value they mean on.
+.TP
+.BR \-h ", " \-\-help
+Show the list of options and exit.
+.TP
+.BR \-c ", " \-\-config " \fIFILE\fR"
+Use \fIFILE\fR as the settings file.
+.TP
+.B \-\-defaults
+Ignore any existing settings file.
+.TP
+.BR \-\-save ", " \-\-save\-only
+Write the settings file; \fB\-\-save\-only\fR then exits without opening a window.
+.TP
+.BR \-\-font " \fINAME\fR, " \-\-size " \fIPIXELS\fR"
+Font and GMT size (8\-2000, in 96-DPI pixels).
+.TP
+.BR \-\-auto\-fit " [on|off]"
+Fit the text to the window.
+.TP
+.BR \-\-seconds " [on|off], " \-\-hours " 12|24"
+Show seconds; 12- or 24-hour time.
+.TP
+.BR \-\-local\-time " [on|off]"
+Show the local system time instead of GMT.
+.TP
+.BR \-\-text\-color ", " \-\-colon\-color ", " \-\-bg\-color " \fIRRGGBB\fR"
+Colors, as hexadecimal values (the # is optional).
+.TP
+.BR \-\-met " [on|off]"
+Show the MET.
+.TP
+.BR \-\-launch " \fI\(dqYYYY-MM-DD HH:MM:SS\(dq\fR"
+Launch date and time, in GMT.
+.TP
+.BR \-\-met\-size " \fIPERCENT\fR"
+MET size as a percentage of the GMT size (10\-300).
+.TP
+.BR \-\-gmt\-adjust " \fISECONDS\fR"
+Seconds added to the real GMT (\-999 to 999).
+.TP
+.BR \-\-ping " [on|off], " \-\-address " \fIHOST\fR, " \-\-interval " \fISECONDS\fR"
+Ping monitor: switch, IPv4 address or host name, and seconds between pings (1\-86400).
+.TP
+.BR \-\-online\-color ", " \-\-offline\-color " \fIRRGGBB\fR"
+Window background colors for a successful and a failed ping.
+.TP
+.BR \-\-panel " [on|off]"
+Show the settings panel at start-up.
+.TP
+.BR \-\-fullscreen " [on|off]"
+Start in full-screen mode.
+.TP
+.BR \-\-save\-on\-exit " [on|off]"
+Save the settings automatically on exit.
+.TP
+.BR \-\-center\-offscreen " [on|off]"
+At start-up, move an off-screen window to the center of the nearest monitor (default on).
+.TP
+.BR \-\-maximized " [on|off], " \-\-x ", " \-\-y ", " \-\-width ", " \-\-height " \fIN\fR"
+Window state, position and size.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+The settings file could not be written.
+.TP
+.B 2
+Invalid command line, or a named settings file does not exist.
+.SH FILES
+.TP
+.I ~/.config/PCDServerStatus/PCDServerStatus.ini
+The settings file (under $XDG_CONFIG_HOME if that is set).
+.TP
+.I /usr/share/doc/pcdserverstatus/users-guide.html
+The user's guide.
+.SH EXAMPLES
+.nf
+pcdserverstatus \-\-panel off \-\-auto\-fit \-\-ping on \-\-address 10.0.0.5
+pcdserverstatus \-\-config mission1.ini
+pcdserverstatus \-\-launch "2027-03-14 09:30:00" \-\-met\-size 60 \-\-save\-only
+.fi
+.SH AUTHOR
+Keith G. Chuvala

@@ -135,8 +135,9 @@ LX_SRCS    := $(sort $(wildcard $(GTK_DIR)/*.cpp))
 LX_OBJDIR  := $(LX_BUILD)/obj
 LX_OBJS    := $(LX_SRCS:$(GTK_DIR)/%.cpp=$(LX_OBJDIR)/%.o) $(CORE_SRCS:$(CORE_DIR)/%.cpp=$(LX_OBJDIR)/core_%.o)
 LX_DEPS    := $(LX_OBJS:.o=.d)
-LX_CFLAGS  = -std=c++17 -O2 -Wall -pthread -I$(CORE_DIR) -I$(GTK_DIR) $(shell pkg-config --cflags gtk+-3.0 2>/dev/null)
-LX_LIBS    = $(shell pkg-config --libs gtk+-3.0 2>/dev/null) -pthread
+# LX_EXTRA_CFLAGS / LX_EXTRA_LDFLAGS are extra flags (debian/rules passes the Debian hardening flags).
+LX_CFLAGS  = -std=c++17 -O2 -Wall -pthread -I$(CORE_DIR) -I$(GTK_DIR) $(shell pkg-config --cflags gtk+-3.0 2>/dev/null) $(LX_EXTRA_CFLAGS)
+LX_LIBS    = $(shell pkg-config --libs gtk+-3.0 2>/dev/null) -pthread $(LX_EXTRA_LDFLAGS)
 LX_TEST_SRC:= tests/test_logic.cpp $(addprefix $(CORE_DIR)/,address.cpp timefmt.cpp cmdline.cpp placement.cpp platform.cpp settings.cpp inifile.cpp textconv.cpp startup.cpp)
 LX_TEST    := $(LX_BUILD)/test_logic
 PREFIX     ?= /usr/local

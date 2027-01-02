@@ -1,10 +1,13 @@
-# PCDServerStatus
+<!-- @cond GITHUB_ONLY
+-->
+<img src="doc/images/pss_splash.png" alt="PCDServerStatus Project" width="800">
+<!-- @endcond
+-->
 
+# PCDServerStatus
 <!-- @cond GITHUB_ONLY
 -->
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/kchuvala/PCDServerStatus?include_prereleases)](https://github.com/kchuvala/PCDServerStatus/releases/latest)
-
-![PCDServerStatus logo](doc/images/pss_logo.png)
 <!-- @endcond
 -->
 

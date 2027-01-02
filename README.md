@@ -2,6 +2,8 @@
 
 <!-- @cond GITHUB_ONLY
 -->
+[![GitHub release (latest by date)](https://img.shields.io/github/v/release/kchuvala/PCDServerStatus)](https://github.com/kchuvala/PCDServerStatus/releases/latest)
+
 ![PCDServerStatus logo](doc/images/pss_logo.png)
 <!-- @endcond
 -->

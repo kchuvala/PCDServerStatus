@@ -105,6 +105,15 @@ inline int MulDiv(int a, int b, int c)
 /** Application name; used as the title of message boxes. */
 static const wchar_t* const APP_NAME = L"PCDServerStatus";
 
+/** Program version shown in the About box (keep in step with VERSION in the Makefile). */
+static const wchar_t* const APP_VERSION = L"1.0";
+
+/** Author shown in the About box. */
+static const wchar_t* const APP_AUTHOR = L"Keith G. Chuvala";
+
+/** Project home page shown in the About box. */
+static const wchar_t* const APP_WEBSITE = L"https://github.com/kchuvala/PCDServerStatus";
+
 /** Smallest permitted clock (GMT or MET) font height, in pixels. */
 static const int   MIN_FONT      = 8;
 

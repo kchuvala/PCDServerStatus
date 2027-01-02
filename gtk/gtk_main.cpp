@@ -512,6 +512,9 @@ static GtkWidget* BuildMenus()
 
     GtkWidget* help = AddMenu(bar, "_Help");
     AddItem(help, "_Keyboard Shortcuts", GDK_KEY_F1, ShowHelp, NULL);
+    AddItem(help, "_User's Guide", 0, ShowUserGuide, NULL);
+    AddSep(help);
+    AddItem(help, "_About PCDServerStatus", 0, ShowAbout, NULL);
     return bar;
 }
 
@@ -546,14 +549,12 @@ static std::wstring FullPathOf(const std::wstring& name)
 }
 
 /**
- * @brief  Set the window icon from an installed or nearby PNG file, if one is found.
+ * @brief  Find the application icon as a PNG file near the program or in the system pixmap folder.
  *
- * Output: none (void).
+ * @return The path, or an empty string if none is found.
  */
-static void SetWindowIcon()
+std::string IconFilePath()
 {
-    gtk_window_set_icon_name(GTK_WINDOW(g_win), "pcdserverstatus");
-    if (gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), "pcdserverstatus")) return;
     char exe[PATH_MAX]; ssize_t n = readlink("/proc/self/exe", exe, sizeof(exe) - 1);
     std::vector<std::string> tries;
     if (n > 0) {
@@ -561,10 +562,25 @@ static void SetWindowIcon()
         std::string dir(exe); dir = dir.substr(0, dir.rfind('/'));
         tries.push_back(dir + "/pcdserverstatus.png");
         tries.push_back(dir + "/../res/pcdserverstatus.png");
+        tries.push_back(dir + "/../../res/pcdserverstatus.png");
     }
     tries.push_back("/usr/share/pixmaps/pcdserverstatus.png");
     for (const std::string& t : tries)
-        if (g_file_test(t.c_str(), G_FILE_TEST_EXISTS) && gtk_window_set_icon_from_file(GTK_WINDOW(g_win), t.c_str(), NULL)) return;
+        if (g_file_test(t.c_str(), G_FILE_TEST_EXISTS)) return t;
+    return "";
+}
+
+/**
+ * @brief  Set the window icon from the installed icon theme or a nearby PNG file, if one is found.
+ *
+ * Output: none (void).
+ */
+static void SetWindowIcon()
+{
+    gtk_window_set_icon_name(GTK_WINDOW(g_win), "pcdserverstatus");
+    if (gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), "pcdserverstatus")) return;
+    std::string f = IconFilePath();
+    if (!f.empty()) gtk_window_set_icon_from_file(GTK_WINDOW(g_win), f.c_str(), NULL);
 }
 
 /**

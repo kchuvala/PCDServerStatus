@@ -9,6 +9,7 @@
 #   make test       build and run the unit tests (tests/test_logic.cpp)
 #   make chm        build the Windows help file build/chm/html/PCDServerStatus.chm (needs HTML Help Workshop)
 #   make docs       generate Doxygen HTML documentation into docs/ (README.md is the main page)
+#   make guide      regenerate doc/users-guide.html from doc/users-guide.md (needs pandoc)
 #   make clean      remove the executables and the build folders
 #   make distclean  clean, and also remove docs/
 #   make help       show this list
@@ -64,7 +65,7 @@ LDLIBS   := -lcomctl32 -lcomdlg32 -lgdi32 -liphlpapi -lws2_32 -lshell32
 DEBUG_CXXFLAGS := -std=c++17 -O0 -g -Wall -Wextra -Wno-unused-parameter -Wno-cast-function-type
 
 .DEFAULT_GOAL := all
-.PHONY: all debug test docs chm clean distclean help linux test-linux install uninstall deb
+.PHONY: all debug test docs chm guide clean distclean help linux test-linux install uninstall deb
 
 all: $(EXE)
 
@@ -80,8 +81,8 @@ $(OBJDIR)/%.o: $(SRC_DIR)/%.cpp | $(OBJDIR)
 $(OBJDIR)/core_%.o: $(CORE_DIR)/%.cpp | $(OBJDIR)
 	$(CXX) $(CXXFLAGS) -I$(CORE_DIR) -I$(SRC_DIR) -MMD -MP -c $< -o $@
 
-# The resource script embeds the application icon.
-$(RESOBJ): $(RC) $(ICO) | $(OBJDIR)
+# The resource script embeds the application icon and the user's guide (doc/users-guide.html).
+$(RESOBJ): $(RC) $(ICO) doc/users-guide.html | $(OBJDIR)
 	$(WINDRES) -I res $(RC) -O coff -o $@
 
 $(OBJDIR):
@@ -105,6 +106,16 @@ docs:
 	@command -v doxygen >/dev/null 2>&1 || { echo "doxygen not found (pacman -S mingw-w64-x86_64-doxygen)"; exit 1; }
 	doxygen Doxyfile
 	@echo "Documentation written to build/docs/html/index.html"
+
+# The user's guide as one self-contained HTML page (opened by Help > User's Guide).  The generated
+# file is committed, so pandoc is only needed when doc/users-guide.md changes.  Run this after editing it.
+guide: doc/users-guide.html
+
+doc/users-guide.html: doc/users-guide.md doc/guide.css doc/images/pss_display.png
+	@command -v pandoc >/dev/null 2>&1 || { echo "pandoc not found (pacman -S mingw-w64-x86_64-pandoc, or apt install pandoc)"; exit 1; }
+	cd doc && pandoc -f gfm -t html5 --standalone --embed-resources --css guide.css \
+	    --metadata pagetitle="PCDServerStatus User's Guide" users-guide.md -o users-guide.html
+	@echo "Wrote doc/users-guide.html"
 
 # Compiled HTML Help (.chm).  Needs Doxygen and Microsoft HTML Help Workshop (hhc.exe);
 # the path to hhc.exe is set by HHC_LOCATION in Doxyfile.chm.
@@ -158,11 +169,15 @@ install: linux
 	install -Dm755 $(LX_BIN) $(DESTDIR)$(PREFIX)/bin/pcdserverstatus
 	install -Dm644 $(GTK_DIR)/pcdserverstatus.desktop $(DESTDIR)$(PREFIX)/share/applications/pcdserverstatus.desktop
 	install -Dm644 res/pcdserverstatus.png $(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps/pcdserverstatus.png
+	install -Dm644 doc/users-guide.html $(DESTDIR)$(PREFIX)/share/doc/pcdserverstatus/users-guide.html
+	install -Dm644 doc/users-guide.md $(DESTDIR)$(PREFIX)/share/doc/pcdserverstatus/users-guide.md
+	install -Dm644 LICENSE $(DESTDIR)$(PREFIX)/share/doc/pcdserverstatus/LICENSE
 
 uninstall:
 	$(RM) $(DESTDIR)$(PREFIX)/bin/pcdserverstatus
 	$(RM) $(DESTDIR)$(PREFIX)/share/applications/pcdserverstatus.desktop
 	$(RM) $(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps/pcdserverstatus.png
+	$(RM) -r $(DESTDIR)$(PREFIX)/share/doc/pcdserverstatus
 
 # Debian package (Debian, Ubuntu and derivatives such as Xubuntu and Kubuntu).
 deb: linux
@@ -182,6 +197,6 @@ distclean: clean
 	$(RM) -r docs docs_chm
 
 help:
-	@sed -n '3,22p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
+	@sed -n '3,23p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
 
 -include $(DEPS) $(LX_DEPS)

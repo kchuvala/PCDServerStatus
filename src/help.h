@@ -7,3 +7,5 @@
 #include "common.h"
 
 void ShowHelp(HWND owner);
+void ShowUserGuide(HWND owner);
+void ShowAbout(HWND owner);

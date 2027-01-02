@@ -77,3 +77,6 @@ void StartPing();
 
 // ---- gtk_help.cpp
 void ShowHelp();
+void ShowUserGuide();
+void ShowAbout();
+std::string IconFilePath();

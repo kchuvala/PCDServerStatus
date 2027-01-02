@@ -226,6 +226,10 @@ the list instead) and is limited to 10–300% like the MET size box.
 - **File ▸ Center Window if Off-screen at Start-up** turns the start-up position check on or off
   (see *Start-up placement* below); it takes effect the next time the program starts.
 - **View ▸ Full Screen** (F11) switches full-screen mode on and off.
+- **Help ▸ User's Guide** opens the rendered guide in your web browser. On Windows the guide is built into `PCDServerStatus.exe` (from
+  `doc/users-guide.html`), so the program stays a single file: the page is written to `%TEMP%\PCDServerStatus\users-guide.html`
+  and opened from there. Run `make guide` and rebuild after editing `doc/users-guide.md`. The Linux package installs it under `/usr/share/doc/pcdserverstatus/`.
+- **Help ▸ About** shows the program icon, version, author and license.
 - **View ▸ Settings...** hides or shows the control panel, leaving just the
   clock — useful for a clean display. Your choice is remembered in the
   settings file.
@@ -347,6 +351,8 @@ Notes:
 | `src/panel.h/.cpp`          | Settings panel: control creation, layout, syncing              |
 | `src/input.h/.cpp`          | Keyboard shortcuts and mouse-wheel handling                    |
 | `src/help.h/.cpp`           | Help screen                                                    |
+| `src/about.cpp`             | Help > User's Guide and Help > About                           |
+| `doc/users-guide.html`      | The user's guide as one web page (generated from `users-guide.md` with `make guide`; commit it after editing the guide) |
 | `src/dpi.h/.cpp`            | DPI awareness and scaling helpers                              |
 | `gtk/` | **Linux front end** (GTK 3): |
 | `gtk/gtk_main.cpp`          | `main`, main window, menus, shortcuts, full-screen, placement  |

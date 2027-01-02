@@ -1,0 +1,30 @@
+#!/usr/bin/make -f
+# Debian packaging rules for the Linux (GTK 3) version of PCDServerStatus.
+# Build with:  dpkg-buildpackage -us -uc -b      (the .deb is written to the parent folder)
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+include /usr/share/dpkg/buildflags.mk
+
+# Hand the Debian build flags (hardening, reproducible paths) to the Makefile's Linux build.
+LXFLAGS = LX_EXTRA_CFLAGS="$(CPPFLAGS) $(CXXFLAGS)" LX_EXTRA_LDFLAGS="$(LDFLAGS)"
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(MAKE) linux $(LXFLAGS)
+
+# Run the native unit tests (they need no display), unless DEB_BUILD_OPTIONS contains "nocheck".
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	$(MAKE) test-linux $(LXFLAGS)
+endif
+
+override_dh_auto_install:
+	$(MAKE) install PREFIX=/usr DESTDIR=$(CURDIR)/debian/pcdserverstatus $(LXFLAGS)
+	# The license text is installed as debian/copyright instead.
+	rm -f debian/pcdserverstatus/usr/share/doc/pcdserverstatus/LICENSE
+
+# The program opens users-guide.html / .md from /usr/share/doc/pcdserverstatus, so keep them uncompressed.
+override_dh_compress:
+	dh_compress -X.html -X.md

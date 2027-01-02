@@ -1,0 +1,2 @@
+# doc/users-guide.html is generated from doc/users-guide.md (with pandoc, "make guide") and committed on purpose.
+pcdserverstatus source: source-is-missing [doc/users-guide.html]

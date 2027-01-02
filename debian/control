@@ -1,0 +1,25 @@
+Source: pcdserverstatus
+Section: utils
+Priority: optional
+Maintainer: Keith G. Chuvala <7264269+kchuvala@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), pkgconf, libgtk-3-dev
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/kchuvala/PCDServerStatus
+
+Package: pcdserverstatus
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: iputils-ping
+Description: Large-format GMT clock with a ping status monitor
+ PCDServerStatus shows GMT (or the local time) and an optional Mission
+ Elapsed Time (MET) in a large font. It can ping a host on a schedule and
+ changes the window background color to show whether the host is on-line or
+ off-line, which makes it handy for a wall display or a second monitor.
+ .
+ Everything is configurable from a settings panel, the keyboard and the command
+ line, and the settings are kept in ~/.config/PCDServerStatus/. This is the
+ GTK 3 version of the program, which is also available for Windows.
+ .
+ The ping check uses an unprivileged ICMP socket where the system allows it
+ and otherwise falls back to the ping command (iputils-ping).

@@ -7,8 +7,16 @@
  * Windows Explorer.  The resource ID (1) must match IDI_APPICON in
  * src/common.h.
  *
+ * It also embeds the user's guide (doc/users-guide.html) as resource 2, so the
+ * program is a single file: Help > User's Guide extracts it to a temporary file
+ * and opens it in the web browser.  The ID must match IDR_USERGUIDE in src/common.h.
+ * Regenerate the HTML page after editing the guide with "make guide".
+ *
  * Compile with:  windres -I res res/PCDServerStatus.rc -O coff -o build/PCDServerStatus_res.o
  */
 
 /* IDI_APPICON = 1 */
 1 ICON "PCDServerStatus.ico"
+
+/* IDR_USERGUIDE = 2 (path relative to the folder the build runs in: the project folder) */
+2 RCDATA "doc/users-guide.html"

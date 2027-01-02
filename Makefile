@@ -81,8 +81,8 @@ $(OBJDIR)/%.o: $(SRC_DIR)/%.cpp | $(OBJDIR)
 $(OBJDIR)/core_%.o: $(CORE_DIR)/%.cpp | $(OBJDIR)
 	$(CXX) $(CXXFLAGS) -I$(CORE_DIR) -I$(SRC_DIR) -MMD -MP -c $< -o $@
 
-# The resource script embeds the application icon.
-$(RESOBJ): $(RC) $(ICO) | $(OBJDIR)
+# The resource script embeds the application icon and the user's guide (doc/users-guide.html).
+$(RESOBJ): $(RC) $(ICO) doc/users-guide.html | $(OBJDIR)
 	$(WINDRES) -I res $(RC) -O coff -o $@
 
 $(OBJDIR):

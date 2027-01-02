@@ -226,9 +226,9 @@ the list instead) and is limited to 10–300% like the MET size box.
 - **File ▸ Center Window if Off-screen at Start-up** turns the start-up position check on or off
   (see *Start-up placement* below); it takes effect the next time the program starts.
 - **View ▸ Full Screen** (F11) switches full-screen mode on and off.
-- **Help ▸ User's Guide** opens the rendered guide, `users-guide.html`, in your web browser (if that page is missing it opens `users-guide.md`
-  in whatever program your system uses for it). The program looks for it in its own folder, in a `doc` folder beside it, and in the
-  project's `doc` folder; copy `users-guide.html` next to `PCDServerStatus.exe` if you move the program. The Linux package installs it under `/usr/share/doc/pcdserverstatus/`.
+- **Help ▸ User's Guide** opens the rendered guide in your web browser. On Windows the guide is built into `PCDServerStatus.exe` (from
+  `doc/users-guide.html`), so the program stays a single file: the page is written to `%TEMP%\PCDServerStatus\users-guide.html`
+  and opened from there. Run `make guide` and rebuild after editing `doc/users-guide.md`. The Linux package installs it under `/usr/share/doc/pcdserverstatus/`.
 - **Help ▸ About** shows the program icon, version, author and license.
 - **View ▸ Settings...** hides or shows the control panel, leaving just the
   clock — useful for a clean display. Your choice is remembered in the

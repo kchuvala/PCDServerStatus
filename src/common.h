@@ -16,6 +16,9 @@
 /** Resource ID of the application icon; must match the ID in PCDServerStatus.rc. */
 static const int   IDI_APPICON   = 1;
 
+/** Resource ID (type RCDATA) of the embedded user's guide, doc/users-guide.html; must match PCDServerStatus.rc. */
+static const int   IDR_USERGUIDE = 2;
+
 /**
  * Enlargement of the control panel (group boxes, controls and their text), in
  * percent.  All panel dimensions are written for 100% and multiplied by this,

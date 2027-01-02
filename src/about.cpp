@@ -43,8 +43,47 @@ static bool FindUserGuide(std::wstring& found, std::wstring& tried)
 }
 
 /**
- * @brief  Open the user's guide (users-guide.html, or users-guide.md if there is no HTML page)
- *         in the program associated with that file type (normally the web browser), or in Notepad if there is none.
+ * @brief  Write the user's guide that is embedded in the program to a temporary file.
+ *
+ * The page is stored in the executable as resource IDR_USERGUIDE.  A browser needs a real file,
+ * so it is written to %TEMP%\\PCDServerStatus\\users-guide.html (in the user's own temporary folder),
+ * replacing any earlier copy so that it always matches this version of the program.
+ *
+ * @param[out] path  Receives the full path of the file.
+ * @return true if the file was written (or an earlier copy is in place and cannot be replaced).
+ */
+static bool ExtractEmbeddedGuide(std::wstring& path)
+{
+    HRSRC res = FindResourceW(g_hInst, MAKEINTRESOURCEW(IDR_USERGUIDE), (LPCWSTR)RT_RCDATA);
+    if (!res) return false;
+    HGLOBAL mem = LoadResource(g_hInst, res);
+    DWORD size = SizeofResource(g_hInst, res);
+    const void* data = mem ? LockResource(mem) : NULL;
+    if (!data || size == 0) return false;
+
+    wchar_t tmp[MAX_PATH];
+    DWORD n = GetTempPathW(MAX_PATH, tmp);
+    if (n == 0 || n >= MAX_PATH) return false;
+    std::wstring dir = std::wstring(tmp) + L"PCDServerStatus";
+    CreateDirectoryW(dir.c_str(), NULL);             // fine if it already exists
+    path = dir + L"\\users-guide.html";
+
+    HANDLE f = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (f == INVALID_HANDLE_VALUE) {                 // e.g. still open in a browser: use the copy that is already there
+        DWORD attr = GetFileAttributesW(path.c_str());
+        return attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY);
+    }
+    DWORD written = 0;
+    BOOL ok = WriteFile(f, data, size, &written, NULL) && written == size;
+    CloseHandle(f);
+    return ok != FALSE;
+}
+
+/**
+ * @brief  Open the user's guide in the web browser (or the program associated with .html files).
+ *
+ * The guide is built into the executable (see ExtractEmbeddedGuide()), so it is always available.  Only if that
+ * fails is a users-guide.html or users-guide.md file searched for near the program (see FindUserGuide()).
  *
  * @param[in] owner  The main window.
  * Output: none (void).
@@ -52,7 +91,7 @@ static bool FindUserGuide(std::wstring& found, std::wstring& tried)
 void ShowUserGuide(HWND owner)
 {
     std::wstring path, tried;
-    if (!FindUserGuide(path, tried)) {
+    if (!ExtractEmbeddedGuide(path) && !FindUserGuide(path, tried)) {
         std::wstring msg = std::wstring(L"The user's guide (") + GUIDE_NAMES[0] + L") was not found.\n"
                            L"Keep it in the same folder as the program, or in a doc folder next to it.\n\nLooked for:" + tried;
         MessageBoxW(owner, msg.c_str(), APP_NAME, MB_OK | MB_ICONINFORMATION);

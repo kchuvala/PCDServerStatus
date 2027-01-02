@@ -69,7 +69,8 @@ void ShowHelp()
 }
 
 /**
- * @brief  Look for the user's guide file near the program and in the system documentation folders.
+ * @brief  Look for the user's guide near the program and in the system documentation folders
+ *         (the HTML page first, then the Markdown file).
  *
  * @param[out] tried  Receives the list of paths that were tried (for the error message).
  * @return The path of the guide, or an empty string if it was not found.
@@ -77,18 +78,21 @@ void ShowHelp()
 static std::string FindUserGuide(std::string& tried)
 {
     std::vector<std::string> c;
+    const char* names[] = { "users-guide.html", "users-guide.md" };
     char exe[PATH_MAX]; ssize_t n = readlink("/proc/self/exe", exe, sizeof(exe) - 1);
-    if (n > 0) {
-        exe[n] = 0;
-        std::string dir(exe); dir = dir.substr(0, dir.rfind('/'));
-        c.push_back(dir + "/users-guide.md");
-        c.push_back(dir + "/doc/users-guide.md");
-        c.push_back(dir + "/../doc/users-guide.md");
-        c.push_back(dir + "/../../doc/users-guide.md");
-        c.push_back(dir + "/../share/doc/pcdserverstatus/users-guide.md");
+    std::string dir;
+    if (n > 0) { exe[n] = 0; dir = exe; dir = dir.substr(0, dir.rfind('/')); }
+    for (const char* name : names) {
+        if (!dir.empty()) {
+            c.push_back(dir + "/" + name);
+            c.push_back(dir + "/doc/" + name);
+            c.push_back(dir + "/../doc/" + name);
+            c.push_back(dir + "/../../doc/" + name);
+            c.push_back(dir + "/../share/doc/pcdserverstatus/" + name);
+        }
+        c.push_back(std::string("/usr/local/share/doc/pcdserverstatus/") + name);
+        c.push_back(std::string("/usr/share/doc/pcdserverstatus/") + name);
     }
-    c.push_back("/usr/local/share/doc/pcdserverstatus/users-guide.md");
-    c.push_back("/usr/share/doc/pcdserverstatus/users-guide.md");
     for (const std::string& p : c) {
         char* real = realpath(p.c_str(), NULL);
         if (real) { std::string r = real; free(real); return r; }
@@ -98,7 +102,7 @@ static std::string FindUserGuide(std::string& tried)
 }
 
 /**
- * @brief  Open the user's guide (users-guide.md) in the desktop's default application for the file type.
+ * @brief  Open the user's guide (users-guide.html, or users-guide.md if there is no HTML page) in the desktop's default application.
  *
  * Output: none (void).
  */
@@ -107,7 +111,7 @@ void ShowUserGuide()
     std::string tried;
     std::string path = FindUserGuide(tried);
     if (path.empty()) {
-        ShowMessage(GTK_MESSAGE_INFO, W("The user's guide (users-guide.md) was not found. Install the package, or keep the file "
+        ShowMessage(GTK_MESSAGE_INFO, W("The user's guide (users-guide.html) was not found. Install the package, or keep the file "
                                         "next to the program or in a doc folder beside it.\n\nLooked in:") + W(tried.c_str()));
         return;
     }

@@ -32,7 +32,7 @@ the program comes back the way you left it.
 |------|---------------|
 | **Clock** (large, top) | The time in a large font. Hours, minutes and (optionally) seconds, with a small caption (`GMT` or `LOCAL`). |
 | **MET** (below the time, optional) | `T+DDD:HH:MM:SS` since the launch time, or `T-DDD:HH:MM:SS` counting down before it. |
-| **Status line** (under the clock, when ping is on) | For example `Ping example.com [93.184.216.34]: ON-LINE (12 ms)   |   Next ping in 0:27`. |
+| **Status line** (under the clock, when ping is on) | The target and result, for example `Ping example.com [93.184.216.34]: ON-LINE (12 ms)`, followed by a countdown such as `Next ping in 0:27`. |
 | **Settings panel** (bottom) | Every setting, in three groups: Clock, Ping and Mission Elapsed Time. It can be hidden (see *Hiding the panel*). |
 | **Menus** | **File**, **View** and **Help**. |
 
@@ -139,7 +139,7 @@ clock first and try again. **F1** works everywhere.
 | **View ▸ Show MET**, **Show Seconds**, **24-Hour Time**, **Local Time instead of GMT**, **Auto-fit to Window** | The same as the matching settings. |
 | **View ▸ Full Screen** | Full-screen mode on or off. |
 | **Help ▸ Keyboard Shortcuts** | The list of shortcuts. |
-| **Help ▸ User's Guide** | Opens this guide in your usual Markdown viewer or text editor. On Windows the file `users-guide.md` must be next to the program (or in a `doc` folder beside it). |
+| **Help ▸ User's Guide** | Opens this guide in your web browser. On Windows the file `users-guide.html` must be next to the program (or in a `doc` folder beside it). |
 | **Help ▸ About** | The program icon, version, author and license. |
 
 A tick next to an item means it is on.

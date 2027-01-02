@@ -6,11 +6,11 @@
 #include "help.h"
 #include <shellapi.h>
 
-/// Name of the user's guide file.
-static const wchar_t* const GUIDE_NAME = L"users-guide.md";
+/// Names of the user's guide file, in order of preference: the rendered page, then the Markdown source.
+static const wchar_t* const GUIDE_NAMES[] = { L"users-guide.html", L"users-guide.md" };
 
 /**
- * @brief  Look for the user's guide file near the program.
+ * @brief  Look for the user's guide file near the program (the HTML page first, then the Markdown file).
  *
  * The folders tried are: the program's own folder, its doc\ sub-folder, and doc\ one and two
  * levels up (so the guide is found when the program is run from build\ inside the project).
@@ -28,21 +28,23 @@ static bool FindUserGuide(std::wstring& found, std::wstring& tried)
     dir.erase(dir.find_last_of(L'\\') + 1);          // keep the trailing backslash
 
     const wchar_t* rel[] = { L"", L"doc\\", L"..\\doc\\", L"..\\..\\doc\\" };
-    for (const wchar_t* r : rel) {
-        wchar_t full[MAX_PATH];
-        std::wstring cand = dir + r + GUIDE_NAME;
-        DWORD len = GetFullPathNameW(cand.c_str(), MAX_PATH, full, NULL);
-        if (len == 0 || len >= MAX_PATH) continue;
-        tried += std::wstring(L"\n  ") + full;
-        DWORD attr = GetFileAttributesW(full);
-        if (attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY)) { found = full; return true; }
+    for (const wchar_t* name : GUIDE_NAMES) {
+        for (const wchar_t* r : rel) {
+            wchar_t full[MAX_PATH];
+            std::wstring cand = dir + r + name;
+            DWORD len = GetFullPathNameW(cand.c_str(), MAX_PATH, full, NULL);
+            if (len == 0 || len >= MAX_PATH) continue;
+            tried += std::wstring(L"\n  ") + full;
+            DWORD attr = GetFileAttributesW(full);
+            if (attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY)) { found = full; return true; }
+        }
     }
     return false;
 }
 
 /**
- * @brief  Open the user's guide (users-guide.md) in the program associated with .md files,
- *         or in Notepad if there is none.
+ * @brief  Open the user's guide (users-guide.html, or users-guide.md if there is no HTML page)
+ *         in the program associated with that file type (normally the web browser), or in Notepad if there is none.
  *
  * @param[in] owner  The main window.
  * Output: none (void).
@@ -51,8 +53,8 @@ void ShowUserGuide(HWND owner)
 {
     std::wstring path, tried;
     if (!FindUserGuide(path, tried)) {
-        std::wstring msg = std::wstring(L"The user's guide (") + GUIDE_NAME + L") was not found.\n"
-                           L"Keep it in the same folder as the program, or in a doc folder next to it.\n\nLooked in:" + tried;
+        std::wstring msg = std::wstring(L"The user's guide (") + GUIDE_NAMES[0] + L") was not found.\n"
+                           L"Keep it in the same folder as the program, or in a doc folder next to it.\n\nLooked for:" + tried;
         MessageBoxW(owner, msg.c_str(), APP_NAME, MB_OK | MB_ICONINFORMATION);
         return;
     }

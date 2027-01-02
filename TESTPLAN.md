@@ -188,8 +188,8 @@ settings window shown, save-on-exit off.
 | W-8 | View menu | Open **View** with the settings window shown, then hidden | Items: Settings..., Show MET, Show Seconds, 24-Hour Time, Local Time instead of GMT, Auto-fit to Window, Full Screen (F11); each shows a check mark matching its current state, and choosing one changes it at once, with the settings window hidden or shown | |
 | W-9 | Menu follows other changes | Change options with the keys, the controls or **Load settings**; reopen **View** | Check marks always match the current state | |
 | W-6 | Help menu | Open **Help** | **Keyboard Shortcuts** (F1) opens the help screen; **User's Guide** and **About PCDServerStatus** are also listed | |
-| W-6a | User's Guide | **Help ▸ User's Guide** with `users-guide.md` in the program's folder (or a `doc` folder beside it) | The guide opens in the associated program (Notepad if none) | |
-| W-6b | User's Guide missing | Rename the guide, then choose **Help ▸ User's Guide** | A message lists the places that were searched | |
+| W-6a | User's Guide | **Help ▸ User's Guide** with `users-guide.md` in the program's folder (or a `doc` folder beside it) | The guide opens in the web browser as a formatted page (tables, headings and the screenshot; `users-guide.md` is used only if the HTML file is missing) | |
+| W-6b | User's Guide missing | Rename `users-guide.html` and `users-guide.md`, then choose **Help ▸ User's Guide** | A message lists the places that were searched | |
 | W-6c | About box | **Help ▸ About PCDServerStatus** | Shows the clock icon, name, version, author (Keith G. Chuvala), MIT License and web address; closes with OK / Esc | |
 | W-7 | Tab order | Press Tab repeatedly | Focus moves through the controls in a sensible order; spin arrows respond to the Up and Down keys | |
 

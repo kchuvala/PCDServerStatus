@@ -132,6 +132,8 @@ Linux notes:
 
 ## Using the application
 
+New to the program? Start with the [User's Guide](doc/users-guide.md); this section is the full reference.
+
 Run `PCDServerStatus.exe`. The main clock and option MET fill the upper part of the window; the
 control panel is along the bottom if configured to be displayed. 
 

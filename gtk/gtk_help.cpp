@@ -141,6 +141,7 @@ void ShowAbout()
     gtk_about_dialog_set_copyright(GTK_ABOUT_DIALOG(d), ("Copyright (c) 2026 " + U8(APP_AUTHOR)).c_str());
     gtk_about_dialog_set_license_type(GTK_ABOUT_DIALOG(d), GTK_LICENSE_MIT_X11);
     gtk_about_dialog_set_website(GTK_ABOUT_DIALOG(d), U8(APP_WEBSITE).c_str());
+    gtk_about_dialog_set_website_label(GTK_ABOUT_DIALOG(d), "Project Home on GitHub");
     std::string au = U8(APP_AUTHOR);
     const char* authors[] = { au.c_str(), NULL };
     gtk_about_dialog_set_authors(GTK_ABOUT_DIALOG(d), authors);

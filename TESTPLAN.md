@@ -190,7 +190,7 @@ settings window shown, save-on-exit off.
 | W-6 | Help menu | Open **Help** | **Keyboard Shortcuts** (F1) opens the help screen; **User's Guide** and **About PCDServerStatus** are also listed | |
 | W-6a | User's Guide | Copy `PCDServerStatus.exe` alone into an empty folder and choose **Help ▸ User's Guide** | The guide opens in the web browser as a formatted page (tables, headings and the screenshot; the page is extracted from the exe to `%TEMP%\PCDServerStatus\users-guide.html`, and is identical to `doc/users-guide.html`) | |
 | W-6b | User's Guide while its page is open in the browser | Choose **Help ▸ User's Guide** twice | The guide opens again each time; no error message | |
-| W-6c | About box | **Help ▸ About PCDServerStatus** | Shows the clock icon, name, version, author (Keith G. Chuvala), MIT License and web address; closes with OK / Esc | |
+| W-6c | About box | **Help ▸ About PCDServerStatus** | Shows the clock icon, name, version, author (Keith G. Chuvala) and MIT License, with a blue underlined **Project Home on GitHub** link (hand cursor; a click opens the project page in the browser; reachable with Tab+Space). Closes with OK / Enter / Esc | |
 | W-7 | Tab order | Press Tab repeatedly | Focus moves through the controls in a sensible order; spin arrows respond to the Up and Down keys | |
 
 ## 11. Keyboard shortcuts
